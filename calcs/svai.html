@@ -1,0 +1,1262 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Калькулятор свайного фундамента — АтомДомСтрой</title>
+  <style>
+    :root {
+      --primary: #1e3a8a;
+      --accent-red: #dc2626;
+      --accent-green: #15803d;
+      --accent-orange: #ea580c;
+      --border-color: #cbd5e1;
+      --text-main: #1e293b;
+      --header-bg: #2c3e50;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; }
+    body { background-color: #e2e8f0; color: var(--text-main); font-size: 13px; }
+    .app-container { display: flex; flex-direction: row; min-height: 100vh; max-width: 1750px; margin: 0 auto; background: #fff; box-shadow: 0 4px 20px rgba(0,0,0,0.08); }
+    .config-panel { width: 50%; padding: 18px; border-right: 2px solid var(--border-color); overflow-y: auto; max-height: 100vh; background: #f8fafc; }
+    .preview-panel { width: 50%; padding: 26px; overflow-y: auto; max-height: 100vh; background: #ffffff; }
+
+    /* Кнопки */
+    .btn { display: inline-flex; align-items: center; justify-content: center; font-weight: 700; border-radius: 4px; padding: 9px 15px; cursor: pointer; border: none; text-transform: uppercase; transition: all 0.2s; font-size: 12px; }
+    .btn-red { background: var(--accent-red); color: #fff; }
+    .btn-red:hover { background: #b91c1c; }
+    .btn-green { background: var(--accent-green); color: #fff; }
+    .btn-green:hover { background: #166534; }
+    .btn-orange { background: var(--accent-orange); color: #fff; }
+    .btn-orange:hover { background: #c2410c; }
+    .btn-dark { background: #334155; color: #fff; }
+    .btn-dark:hover { background: #1e293b; }
+    .btn-full { width: 100%; margin-top: 8px; }
+
+    /* Секции / Аккордеоны */
+    .section-wrap { margin-top: 12px; border: 1px solid var(--border-color); border-radius: 6px; overflow: hidden; background: #fff; }
+    .section-header { font-size: 13px; font-weight: 700; background: var(--header-bg); color: #fff; padding: 9px 14px; cursor: pointer; display: flex; justify-content: space-between; align-items: center; user-select: none; }
+    .section-header:hover { background: #1e2b37; }
+    .section-header .arrow { transition: transform 0.2s; font-size: 11px; }
+    .section-wrap.collapsed .section-header .arrow { transform: rotate(-90deg); }
+    .section-wrap.collapsed .section-body { display: none; }
+    .section-body { padding: 12px; }
+
+    .top-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; border-bottom: 2px solid #cbd5e1; padding-bottom: 10px; }
+    .top-header h2 { font-size: 18px; font-weight: 800; color: #0f172a; }
+
+    .client-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; }
+    .input-box input, .input-box select, .input-box textarea { width: 100%; padding: 7px 10px; border: 1px solid var(--border-color); border-radius: 4px; font-size: 13px; background: #fff; outline: none; }
+    .input-box input:focus, .input-box select:focus, .input-box textarea:focus { border-color: var(--primary); }
+
+    /* Пресеты объектов */
+    .presets-title { font-weight: 700; font-size: 11.5px; color: #475569; margin-bottom: 6px; text-transform: uppercase; }
+    .preset-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 12px; }
+    .preset-btn { background: #f1f5f9; border: 1px solid var(--border-color); border-radius: 4px; padding: 7px 4px; text-align: center; cursor: pointer; font-size: 11px; font-weight: 600; color: #334155; transition: all 0.15s; }
+    .preset-btn:hover { background: #e2e8f0; border-color: #94a3b8; }
+    .preset-btn.active { background: #eff6ff; border-color: #2563eb; color: #1e3a8a; font-weight: 700; box-shadow: 0 0 0 1.5px #2563eb; }
+
+    /* Опции / Сваи */
+    .option-row { display: flex; align-items: center; justify-content: space-between; padding: 7px 9px; background: #fff; border: 1px solid #e2e8f0; border-radius: 4px; margin-bottom: 5px; }
+    .option-row:hover { background: #f8fafc; }
+    .option-left { display: flex; align-items: center; gap: 8px; flex: 1; }
+    .option-left input[type="radio"], .option-left input[type="checkbox"] { width: 17px; height: 17px; cursor: pointer; accent-color: var(--primary); }
+    .option-left label { font-size: 12.5px; font-weight: 600; cursor: pointer; user-select: none; }
+    .price-badge { font-weight: 700; color: #0f172a; font-size: 12.5px; width: 85px; text-align: right; }
+
+    /* Селектор количества */
+    .counter-wrap { display: flex; align-items: center; gap: 8px; background: #f1f5f9; border: 1px solid var(--border-color); padding: 8px 12px; border-radius: 4px; margin-top: 8px; justify-content: space-between; }
+    .counter-controls { display: flex; align-items: center; gap: 4px; }
+    .counter-btn { width: 28px; height: 28px; background: #fff; border: 1px solid var(--border-color); border-radius: 4px; font-size: 16px; font-weight: 800; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+    .counter-btn:hover { background: #e2e8f0; }
+    .counter-input { width: 55px; text-align: center; font-size: 14px; font-weight: 800; padding: 4px; border: 1px solid var(--border-color); border-radius: 4px; outline: none; }
+
+    /* Плашка предупреждения о доплате для менеджера */
+    .alert-pill { background: #fef2f2; border: 1px solid #fecaca; color: #b91c1c; padding: 6px 10px; border-radius: 4px; font-size: 11.5px; font-weight: 700; margin-top: 8px; display: flex; align-items: center; gap: 6px; }
+
+    /* Тумблер электричества */
+    .switch-row { display: flex; align-items: center; justify-content: space-between; padding: 8px 10px; background: #fff; border: 1px solid #e2e8f0; border-radius: 4px; margin-bottom: 6px; }
+    .toggle-group { display: flex; background: #e2e8f0; padding: 2px; border-radius: 4px; gap: 2px; }
+    .toggle-btn { border: none; padding: 5px 12px; font-size: 12px; font-weight: 700; cursor: pointer; border-radius: 3px; background: transparent; color: #64748b; transition: all 0.15s; }
+    .toggle-btn.active { background: #1e3a8a; color: #fff; }
+
+    /* Блок Доставки */
+    .delivery-box { background: #1e293b; color: #fff; padding: 12px 14px; border-radius: 4px; font-weight: 700; margin-top: 8px; }
+    .delivery-calc-row { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; font-size: 13px; }
+    .delivery-calc-row input { text-align: right; width: 95px; padding: 5px 8px; border-radius: 4px; border: none; font-weight: 700; font-size: 12px; }
+
+    /* Итог слева */
+    .total-box-left { background: #ea580c; color: #fff; padding: 12px 16px; border-radius: 4px; margin-top: 16px; font-size: 16px; font-weight: 800; display: flex; justify-content: space-between; align-items: center; }
+
+    /* Правая панель (КП / Смета) */
+    .kp-header { display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #0f172a; padding-bottom: 10px; margin-bottom: 14px; }
+    .kp-logo-area { display: flex; align-items: center; gap: 12px; }
+    .kp-logo-img { height: 48px; max-width: 150px; object-fit: contain; }
+    .kp-logo-fallback { width: 44px; height: 44px; border-radius: 6px; border: 2px solid #16a34a; display: flex; align-items: center; justify-content: center; font-size: 22px; font-weight: 900; color: #16a34a; }
+    .kp-logo-text { font-size: 19px; font-weight: 900; color: #0f172a; line-height: 1.2; }
+    .kp-contacts { text-align: right; font-size: 11.5px; color: #334155; line-height: 1.35; }
+    .kp-contacts strong { color: #0f172a; }
+
+    .kp-info-box { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 4px; padding: 10px 14px; margin-bottom: 14px; font-size: 12.5px; line-height: 1.5; }
+    .kp-info-box span { font-weight: 700; color: #0f172a; }
+
+    .kp-table { width: 100%; border-collapse: collapse; margin-bottom: 14px; }
+    .kp-table th { background: #f8fafc; padding: 8px 10px; font-weight: 700; text-align: left; border-bottom: 2px solid #cbd5e1; font-size: 12.5px; color: #334155; }
+    .kp-table td { padding: 9px 10px; border-bottom: 1px solid #e2e8f0; font-size: 12.5px; vertical-align: middle; }
+
+    /* Схема свайного поля */
+    .kp-scheme-box { margin-bottom: 14px; border: 1px solid #e2e8f0; border-radius: 6px; padding: 12px; background: #fff; text-align: center; }
+    .kp-scheme-title { font-size: 12px; font-weight: 800; color: #334155; text-transform: uppercase; margin-bottom: 8px; letter-spacing: 0.5px; }
+    .kp-scheme-render { width: 100%; max-height: 165px; display: flex; justify-content: center; align-items: center; }
+    .kp-scheme-render svg { width: 100%; max-width: 460px; height: 160px; }
+
+    .kp-total-banner { background: #1e3a8a; color: #fff; padding: 12px 18px; border-radius: 6px; font-size: 19px; font-weight: 900; display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+    .kp-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+    .tech-payment-info { background: #f8fafc; border-top: 1px dashed #cbd5e1; padding-top: 10px; margin-top: 10px; color: #1e293b; font-size: 12px; line-height: 1.5; }
+
+    /* Модальное окно заявки */
+    .modal-overlay { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.65); display: none; align-items: center; justify-content: center; z-index: 1000; padding: 16px; }
+    .modal-overlay.active { display: flex; }
+    .modal-window { background: #fff; width: 100%; max-width: 780px; border-radius: 8px; overflow: hidden; box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.25); display: flex; flex-direction: column; max-height: 92vh; }
+    .modal-head { padding: 12px 16px; background: #f1f5f9; border-bottom: 1px solid #cbd5e1; font-weight: 800; font-size: 14px; color: #0f172a; display: flex; justify-content: space-between; align-items: center; }
+    .modal-body { padding: 14px 16px; overflow-y: auto; flex: 1; }
+    .modal-body textarea { width: 100%; height: 380px; padding: 12px; font-family: Consolas, Monaco, "Courier New", monospace; font-size: 12.5px; line-height: 1.5; border: 1px solid #cbd5e1; border-radius: 4px; resize: none; background: #f8fafc; color: #0f172a; outline: none; }
+    .modal-foot { padding: 10px 16px; background: #f8fafc; border-top: 1px solid #cbd5e1; display: flex; justify-content: flex-end; gap: 10px; }
+
+    .hide-prices .hideable-price { display: none !important; }
+
+    html.in-hub #snow_toggle_btn,
+    html.in-hub #theme_toggle_btn { display: none !important; }
+    #snow_canvas { position: fixed; inset: 0; pointer-events: none; z-index: 9999; }
+    body.dark-theme {
+      --border-color: #334155;
+      --text-main: #e2e8f0;
+      --header-bg: #1e293b;
+      background-color: #0b1120;
+      color: #e2e8f0;
+    }
+    body.dark-theme .app-container { background: #0f172a; box-shadow: 0 4px 24px rgba(0,0,0,0.45); }
+    body.dark-theme .config-panel { background: #111827; border-right-color: #334155; }
+    body.dark-theme .preview-panel { background: #0f172a; }
+    body.dark-theme .section-wrap,
+    body.dark-theme .option-row,
+    body.dark-theme .switch-row,
+    body.dark-theme .kp-scheme-box { background: #1e293b; border-color: #334155; color: #e2e8f0; }
+    body.dark-theme .option-row:hover { background: #263348; }
+    body.dark-theme .input-box input,
+    body.dark-theme .input-box select,
+    body.dark-theme .input-box textarea,
+    body.dark-theme .counter-input,
+    body.dark-theme .counter-btn { background: #0f172a; color: #f8fafc; border-color: #475569; }
+    body.dark-theme .counter-wrap { background: #1e293b; border-color: #334155; }
+    body.dark-theme .preset-btn { background: #1e293b; border-color: #334155; color: #e2e8f0; }
+    body.dark-theme .preset-btn:hover { background: #334155; }
+    body.dark-theme .preset-btn.active { background: #172554; border-color: #60a5fa; color: #bfdbfe; }
+    body.dark-theme .top-header h2,
+    body.dark-theme .price-badge,
+    body.dark-theme .kp-logo-text,
+    body.dark-theme .kp-contacts strong,
+    body.dark-theme .kp-info-box span,
+    body.dark-theme .kp-scheme-title,
+    body.dark-theme .presets-title { color: #f1f5f9; }
+    body.dark-theme .kp-header { border-bottom-color: #475569; }
+    body.dark-theme .kp-contacts { color: #cbd5e1; }
+    body.dark-theme .kp-info-box,
+    body.dark-theme .tech-payment-info { background: #1e293b; border-color: #334155; color: #e2e8f0; }
+    body.dark-theme .kp-table th { background: #1e293b; color: #e2e8f0; border-bottom-color: #475569; }
+    body.dark-theme .kp-table td { border-bottom-color: #334155; color: #e2e8f0; }
+    body.dark-theme .toggle-group { background: #0f172a; }
+    body.dark-theme .alert-pill { background: #3f1515; border-color: #7f1d1d; color: #fecaca; }
+    body.dark-theme .modal-window { background: #0f172a; }
+    body.dark-theme .modal-head,
+    body.dark-theme .modal-foot { background: #1e293b; border-color: #334155; color: #f1f5f9; }
+    body.dark-theme .modal-body textarea { background: #111827; color: #e2e8f0; border-color: #334155; }
+    body.dark-theme .kp-scheme-render svg text { fill: #e2e8f0; }
+    body.dark-theme .kp-scheme-render svg line { stroke: #94a3b8; }
+    .svai-theme-btn { background: #f1f5f9; border: 1px solid #cbd5e1; border-radius: 6px; width: 32px; height: 32px; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; color: #334155; }
+    body.dark-theme .svai-theme-btn { background: #1e293b; border-color: #475569; color: #e2e8f0; }
+
+    @media print {
+      body, body.dark-theme { background: #fff; color: #000; }
+      .config-panel, .kp-actions, .modal-overlay, #snow_canvas { display: none !important; }
+      .app-container { box-shadow: none; max-width: 100%; }
+      .preview-panel { width: 100%; padding: 0; max-height: none; overflow: visible; }
+    }
+  </style>
+  <script src="../config/prices_svai.js"></script>
+  <script src="./bridge.js"></script>
+</head>
+<body>
+<canvas id="snow_canvas"></canvas>
+
+<div class="app-container">
+  <!-- ЛЕВАЯ ПАНЕЛЬ: НАСТРОЙКИ -->
+  <div class="config-panel">
+    <div class="top-header">
+      <h2>Свайный калькулятор</h2>
+      <button class="btn btn-red" onclick="resetCalculator(true)">ОБНУЛИТЬ РАСЧЕТ</button>
+    </div>
+
+    <!-- Данные заявки / клиента -->
+    <div class="client-grid">
+      <div class="input-box"><input type="text" id="order_date" placeholder="Дата монтажа (напр. 06.10)" oninput="updateCalculation()"></div>
+      <div class="input-box"><input type="text" id="manager_name" placeholder="Ответственный менеджер" oninput="saveManagerName(); updateCalculation();"></div>
+      <div class="input-box"><input type="text" id="client_phone" placeholder="Номер клиента для связи" oninput="updateCalculation()"></div>
+      <div class="input-box"><input type="text" id="object_name" placeholder="Объект (напр. 4х2,3)" oninput="updateCalculation()"></div>
+      <div class="input-box" style="grid-column: span 2;"><input type="text" id="client_addr" placeholder="Адрес / Координаты участка" oninput="updateCalculation()"></div>
+    </div>
+
+    <!-- 1. Выбор свай и количества -->
+    <div class="section-wrap" id="sec_piles">
+      <div class="section-header" onclick="toggleSection('sec_piles')">
+        <span>1. Номенклатура свай и количество</span>
+        <span class="arrow">▼</span>
+      </div>
+      <div class="section-body">
+        <div class="presets-title">Подбор под постройку / Режим:</div>
+        <div class="preset-grid">
+          <button class="preset-btn" id="btn_pr_2" onclick="applyPreset('2х2,3', 4, '2m', this)">2м (4 шт.)</button>
+          <button class="preset-btn" id="btn_pr_3" onclick="applyPreset('3х2,3', 4, '3m', this)">3м (4 шт.)</button>
+          <button class="preset-btn active" id="btn_pr_4" onclick="applyPreset('4х2,3', 4, '4m', this)">4м (4 шт.)</button>
+          <button class="preset-btn" id="btn_pr_5" onclick="applyPreset('5х2,3', 6, '5m', this)">5м (6 шт.)</button>
+          <button class="preset-btn" id="btn_pr_6" onclick="applyPreset('6х2,3', 6, '6m', this)">6м (6 шт.)</button>
+          <button class="preset-btn" id="btn_pr_7" onclick="applyPreset('7х2,3', 8, '7m', this)">7м (8 шт.)</button>
+          <button class="preset-btn" id="btn_pr_mod" onclick="applyPreset('6х4', 9, 'mod64', this)">Модуль 6х4 (9 шт.)</button>
+          <button class="preset-btn" id="btn_pr_manual" onclick="enableManualMode(this)">✏️ Вручную</button>
+        </div>
+
+        <div id="piles_radios"></div>
+
+        <div class="counter-wrap">
+          <span style="font-weight:700;">Количество свай:</span>
+          <div class="counter-controls">
+            <button class="counter-btn" onclick="changePileQty(-1)">−</button>
+            <input type="number" id="piles_count" class="counter-input" min="1" max="100" value="4" oninput="onPileQtyInput(this.value)">
+            <button class="counter-btn" onclick="changePileQty(1)">+</button>
+          </div>
+        </div>
+
+        <div id="under_four_alert" class="alert-pill">
+          <span>⚠️</span>
+          <span>Внимание для менеджера: включена наценка за минимальный заказ свай (&le; 4 шт.)</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- 2. Условия на участке (Электричество и генератор) -->
+    <div class="section-wrap" id="sec_power">
+      <div class="section-header" onclick="toggleSection('sec_power')">
+        <span>2. Электричество и генератор</span>
+        <span class="arrow">▼</span>
+      </div>
+      <div class="section-body">
+        <div class="switch-row">
+          <span style="font-weight:700;">Электричество на участке:</span>
+          <div class="toggle-group">
+            <button type="button" class="toggle-btn active" id="btn_power_yes" onclick="setPowerSite(true)">Есть</button>
+            <button type="button" class="toggle-btn" id="btn_power_no" onclick="setPowerSite(false)">Нет</button>
+          </div>
+        </div>
+
+        <div class="option-row">
+          <div class="option-left">
+            <input type="checkbox" id="chk_generator" onchange="onGeneratorManualChange(this.checked)">
+            <label for="chk_generator">Генератор</label>
+          </div>
+          <div class="price-badge hideable-price" id="gen_price_badge">+3 000 руб.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 3. Пронос свай -->
+    <div class="section-wrap" id="sec_carry">
+      <div class="section-header" onclick="toggleSection('sec_carry')">
+        <span>3. Пронос свай вручную от машины</span>
+        <span class="arrow">▼</span>
+      </div>
+      <div class="section-body">
+        <div class="option-row">
+          <div class="option-left">
+            <input type="radio" name="carry_dist" id="carry_0" checked onchange="setCarryDistance(PRICES_SVAI.carry.upTo50.price)">
+            <label for="carry_0" id="carry_0_label">Стандартный заезд (до 50 метров)</label>
+          </div>
+          <div class="price-badge hideable-price" id="carry_0_price">0 руб.</div>
+        </div>
+        <div class="option-row">
+          <div class="option-left">
+            <input type="radio" name="carry_dist" id="carry_50" onchange="setCarryDistance(PRICES_SVAI.carry.from50.price)">
+            <label for="carry_50" id="carry_50_label">Пронос свай от 50 до 100 метров</label>
+          </div>
+          <div class="price-badge hideable-price" id="carry_50_price">+3 000 руб.</div>
+        </div>
+        <div class="option-row">
+          <div class="option-left">
+            <input type="radio" name="carry_dist" id="carry_100" onchange="setCarryDistance(PRICES_SVAI.carry.over100.price)">
+            <label for="carry_100" id="carry_100_label">Пронос свай более 100 метров</label>
+          </div>
+          <div class="price-badge hideable-price" id="carry_100_price">+5 000 руб.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 4. Доставка бура и оборудования -->
+    <div class="section-wrap" id="sec_delivery">
+      <div class="section-header" onclick="toggleSection('sec_delivery')">
+        <span>4. Доставка бура и оборудования</span>
+        <span class="arrow">▼</span>
+      </div>
+      <div class="section-body">
+        <label style="display:flex; align-items:center; gap:8px; font-weight:600; cursor:pointer; margin-bottom:8px;">
+          <input type="checkbox" id="delivery_included" checked onchange="updateCalculation()"> Включить доставку в расчет
+        </label>
+        <div class="delivery-box">
+          <div style="font-size:11.5px; color:#94a3b8; margin-bottom:8px;" id="delivery_hint_text">
+            Расчет от м. Медведково: до 100 км — 5 000 ₽ (минималка), далее 50 ₽/км
+          </div>
+          <div class="delivery-calc-row">
+            <span>Расстояние от м. Медведково, км:</span>
+            <input type="number" id="delivery_km" value="0" min="0" oninput="onDeliveryKmChange()">
+          </div>
+          <div class="delivery-calc-row" style="margin-bottom:0; font-size:15px; margin-top:8px;">
+            <span>ДОСТАВКА ОБОРУДОВАНИЯ:</span>
+            <div style="display:flex; align-items:center; gap:6px;">
+              <input type="number" id="delivery_price" value="5000" oninput="onCustomDeliveryPrice()">
+              <span>руб.</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Итог слева -->
+    <div class="total-box-left">
+      <span>ИТОГО К ОПЛАТЕ: <span id="left_total">0</span> РУБ.</span>
+    </div>
+
+    <button class="btn btn-dark btn-full" style="margin-top: 14px;" onclick="toggleHidePrices()">СКРЫТЬ ЦЕНЫ</button>
+    <button class="btn btn-red btn-full" onclick="resetCalculator(true)">ОБНУЛИТЬ РАСЧЕТ</button>
+    <button class="btn btn-green btn-full" onclick="openOrderModal('master')">СКОПИРОВАТЬ ЗАЯВКУ МАСТЕРУ</button>
+  </div>
+
+  <!-- ПРАВАЯ ПАНЕЛЬ: БЛАНК КП / СМЕТА -->
+  <div class="preview-panel">
+    <div class="kp-header">
+      <div class="kp-logo-area">
+        <img src="logo.jpg" alt="Логотип" class="kp-logo-img" onerror="this.style.display='none'; document.getElementById('logo_fallback').style.display='flex';">
+        <div id="logo_fallback" class="kp-logo-fallback" style="display:none;">⌂</div>
+        <div>
+          <div style="font-size:11px; text-transform:uppercase; color:#64748b; letter-spacing:1px; font-weight:700;">СМЕТА НА МОНТАЖ СВАЙНОГО ФУНДАМЕНТА</div>
+          <div class="kp-logo-text">АтомДомСтрой</div>
+        </div>
+      </div>
+      <div class="kp-contacts">
+        <div><strong>Тел:</strong> 7 (995) 904-81-01</div>
+        <div><strong>WhatsApp:</strong> 7 (995) 122-13-56</div>
+        <div><strong>E-mail:</strong> AtomDomStroy@yandex.ru</div>
+        <div><strong>Менеджер:</strong> <span id="kp_out_manager">—</span></div>
+      </div>
+    </div>
+
+    <div class="kp-info-box">
+      <div><strong>Дата монтажа:</strong> <span id="kp_out_date">—</span></div>
+      <div><strong>Объект:</strong> <span id="kp_out_object">Под бытовку 4х2,3</span></div>
+      <div><strong>Адрес объекта:</strong> <span id="kp_out_addr">—</span></div>
+      <div><strong>Контактный телефон:</strong> <span id="kp_out_phone">—</span></div>
+    </div>
+
+    <!-- Таблица КП -->
+    <table class="kp-table">
+      <thead>
+        <tr>
+          <th>Наименование позиции</th>
+          <th style="width:70px; text-align:center;">Кол-во</th>
+          <th class="hideable-price" style="width:115px; text-align:right;">Сумма</th>
+        </tr>
+      </thead>
+      <tbody id="kp_table_body"></tbody>
+    </table>
+
+    <!-- Схема свайного поля снизу справа -->
+    <div class="kp-scheme-box">
+      <div class="kp-scheme-title" id="scheme_header_title">Схема фундамента / свайного поля</div>
+      <div class="kp-scheme-render" id="scheme_canvas"></div>
+    </div>
+
+    <!-- Итого к оплате -->
+    <div class="kp-total-banner">
+      <span>ИТОГО К ОПЛАТЕ:</span>
+      <span id="kp_total_sum">0 руб.</span>
+    </div>
+
+    <div class="kp-actions">
+      <button class="btn btn-green" onclick="openOrderModal('master')">СФОРМИРОВАТЬ ЗАЯВКУ МАСТЕРУ</button>
+      <button class="btn btn-orange" onclick="openOrderModal('client')">ЗАЯВКА ДЛЯ КЛИЕНТА</button>
+    </div>
+  </div>
+</div>
+
+<!-- МОДАЛЬНОЕ ОКНО ЗАЯВКИ -->
+<div class="modal-overlay" id="order_modal">
+  <div class="modal-window">
+    <div class="modal-head">
+      <span id="modal_head_title">Готовая заявка</span>
+      <button style="background:none; border:none; font-size:18px; cursor:pointer; color:#64748b;" onclick="closeOrderModal()">✕</button>
+    </div>
+    <div class="modal-body">
+      <textarea id="modal_text"></textarea>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-dark" onclick="closeOrderModal()">ЗАКРЫТЬ</button>
+      <button class="btn btn-green" onclick="copyOrderText()">СКОПИРОВАТЬ В БУФЕР</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const SVAI_STATE_KEY = 'hub_state_svai';
+const SVAI_CFG = window.PRICES_SVAI;
+/* НОМЕНКЛАТУРА СВАЙ И ЦЕНЫ (из config/prices_svai.js) */
+const PILES_DATA = SVAI_CFG.piles;
+
+let isRestoringSvai = false;
+let lastSvaiTotal = 0;
+
+function getDefaultSvaiState() {
+  return {
+    selectedPileId: 'p_76_20',
+    pileQty: 4,
+    isManualMode: false,
+    activePresetKey: '4m',
+    hasPower: true,
+    generatorNeeded: false,
+    carryPrice: SVAI_CFG.carry.upTo50.price,
+    carryName: SVAI_CFG.carry.upTo50.label,
+    deliveryIncluded: true,
+    deliveryKm: 0,
+    deliveryPrice: SVAI_CFG.delivery.basePrice,
+    currentModalMode: 'master'
+  };
+}
+
+/* ТЕКУЩЕЕ СОСТОЯНИЕ */
+let state = getDefaultSvaiState();
+
+/* ТЕМА И СНЕГ (синхронизируется с хабом) */
+let svaiSnowEnabled = true;
+let svaiSnowAnimId = null;
+let svaiFlakes = [];
+
+function applyThemeSvai(isDark) {
+  document.body.classList.toggle('dark-theme', Boolean(isDark));
+}
+
+function applySnowSvai(enabled) {
+  svaiSnowEnabled = Boolean(enabled);
+  const canvas = document.getElementById('snow_canvas');
+  if (!canvas) return;
+  if (svaiSnowEnabled) {
+    canvas.style.display = 'block';
+    startSvaiSnow();
+  } else {
+    canvas.style.display = 'none';
+    if (svaiSnowAnimId) {
+      cancelAnimationFrame(svaiSnowAnimId);
+      svaiSnowAnimId = null;
+    }
+    const ctx = canvas.getContext('2d');
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+  }
+}
+
+function startSvaiSnow() {
+  const canvas = document.getElementById('snow_canvas');
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  const resize = () => { canvas.width = window.innerWidth; canvas.height = window.innerHeight; };
+  resize();
+  if (svaiFlakes.length === 0) {
+    const count = Math.min(44, Math.max(24, Math.floor(window.innerWidth / 38)));
+    for (let i = 0; i < count; i++) {
+      svaiFlakes.push({
+        x: Math.random() * canvas.width,
+        y: Math.random() * canvas.height * 0.6,
+        r: 2 + Math.random() * 2.5,
+        vy: 0.35 + Math.random() * 0.55,
+        vx: (Math.random() - 0.5) * 0.35,
+        a: 0.35 + Math.random() * 0.45
+      });
+    }
+  }
+  if (svaiSnowAnimId) cancelAnimationFrame(svaiSnowAnimId);
+  function tick() {
+    if (!svaiSnowEnabled) return;
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    const isDark = document.body.classList.contains('dark-theme');
+    ctx.fillStyle = isDark ? 'rgba(241,245,249,0.75)' : 'rgba(96,165,250,0.65)';
+    for (const f of svaiFlakes) {
+      f.y += f.vy; f.x += f.vx;
+      if (f.y > canvas.height * 0.65 || f.x < -10 || f.x > canvas.width + 10) {
+        f.y = -10; f.x = Math.random() * canvas.width;
+      }
+      ctx.globalAlpha = f.a;
+      ctx.beginPath();
+      ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+    svaiSnowAnimId = requestAnimationFrame(tick);
+  }
+  tick();
+}
+
+function hydratePriceLabelsFromConfig() {
+  const genBadge = document.getElementById('gen_price_badge');
+  if (genBadge) genBadge.textContent = `+${SVAI_CFG.generatorPrice.toLocaleString('ru-RU')} руб.`;
+  const c0l = document.getElementById('carry_0_label');
+  const c50l = document.getElementById('carry_50_label');
+  const c100l = document.getElementById('carry_100_label');
+  if (c0l) c0l.textContent = SVAI_CFG.carry.upTo50.uiLabel;
+  if (c50l) c50l.textContent = SVAI_CFG.carry.from50.uiLabel;
+  if (c100l) c100l.textContent = SVAI_CFG.carry.over100.uiLabel;
+  const c0p = document.getElementById('carry_0_price');
+  const c50p = document.getElementById('carry_50_price');
+  const c100p = document.getElementById('carry_100_price');
+  if (c0p) c0p.textContent = `${SVAI_CFG.carry.upTo50.price.toLocaleString('ru-RU')} руб.`;
+  if (c50p) c50p.textContent = `+${SVAI_CFG.carry.from50.price.toLocaleString('ru-RU')} руб.`;
+  if (c100p) c100p.textContent = `+${SVAI_CFG.carry.over100.price.toLocaleString('ru-RU')} руб.`;
+  const hint = document.getElementById('delivery_hint_text');
+  if (hint) {
+    hint.textContent = `Расчет от м. Медведково: до ${SVAI_CFG.delivery.thresholdKm} км — ${SVAI_CFG.delivery.basePrice.toLocaleString('ru-RU')} ₽ (минималка), далее ${SVAI_CFG.delivery.pricePerKm} ₽/км`;
+  }
+}
+
+function getSvaiSnapshot() {
+  return {
+    state: { ...state },
+    fields: {
+      order_date: document.getElementById('order_date').value,
+      manager_name: document.getElementById('manager_name').value,
+      client_phone: document.getElementById('client_phone').value,
+      object_name: document.getElementById('object_name').value,
+      client_addr: document.getElementById('client_addr').value
+    },
+    hidePrices: document.body.classList.contains('hide-prices')
+  };
+}
+
+function saveSvaiState() {
+  if (isRestoringSvai) return;
+  try {
+    localStorage.setItem(SVAI_STATE_KEY, JSON.stringify(getSvaiSnapshot()));
+  } catch (e) {
+    console.warn('Ошибка сохранения svai:', e);
+  }
+}
+
+function applySvaiSnapshot(snapshot) {
+  if (!snapshot || !snapshot.state) return false;
+  isRestoringSvai = true;
+  try {
+    const def = getDefaultSvaiState();
+    state = { ...def, ...snapshot.state };
+    if (!PILES_DATA.some(p => p.id === state.selectedPileId)) {
+      state.selectedPileId = def.selectedPileId;
+    }
+    if (snapshot.fields) {
+      document.getElementById('order_date').value = snapshot.fields.order_date || '';
+      document.getElementById('manager_name').value = snapshot.fields.manager_name || '';
+      document.getElementById('client_phone').value = snapshot.fields.client_phone || '';
+      document.getElementById('object_name').value = snapshot.fields.object_name || '4х2,3';
+      document.getElementById('client_addr').value = snapshot.fields.client_addr || '';
+    }
+    document.getElementById('piles_count').value = state.pileQty;
+    document.getElementById('delivery_km').value = state.deliveryKm;
+    document.getElementById('delivery_price').value = state.deliveryPrice;
+    document.getElementById('delivery_included').checked = state.deliveryIncluded !== false;
+    document.getElementById('chk_generator').checked = Boolean(state.generatorNeeded);
+    document.getElementById('btn_power_yes').classList.toggle('active', Boolean(state.hasPower));
+    document.getElementById('btn_power_no').classList.toggle('active', !state.hasPower);
+
+    if (state.carryPrice === SVAI_CFG.carry.over100.price) document.getElementById('carry_100').checked = true;
+    else if (state.carryPrice === SVAI_CFG.carry.from50.price) document.getElementById('carry_50').checked = true;
+    else document.getElementById('carry_0').checked = true;
+
+    const presetBtnMap = {
+      '2m': 'btn_pr_2', '3m': 'btn_pr_3', '4m': 'btn_pr_4',
+      '5m': 'btn_pr_5', '6m': 'btn_pr_6', '7m': 'btn_pr_7',
+      'mod64': 'btn_pr_mod', 'custom': 'btn_pr_manual'
+    };
+    document.querySelectorAll('.preset-btn').forEach(b => b.classList.remove('active'));
+    const activeBtnId = presetBtnMap[state.activePresetKey] || 'btn_pr_4';
+    const activeBtn = document.getElementById(activeBtnId);
+    if (activeBtn) activeBtn.classList.add('active');
+
+    document.body.classList.toggle('hide-prices', Boolean(snapshot.hidePrices));
+    renderPileRadios();
+    isRestoringSvai = false;
+    updateCalculation();
+    return true;
+  } catch (e) {
+    isRestoringSvai = false;
+    console.warn('Ошибка загрузки svai:', e);
+    return false;
+  }
+}
+
+function loadSvaiState() {
+  try {
+    const raw = localStorage.getItem(SVAI_STATE_KEY);
+    if (!raw) return false;
+    return applySvaiSnapshot(JSON.parse(raw));
+  } catch (e) {
+    return false;
+  }
+}
+
+function init() {
+  const savedTheme = localStorage.getItem('ads_dark_theme') === '1';
+  applyThemeSvai(savedTheme);
+  const savedSnow = localStorage.getItem('ads_snow_enabled');
+  applySnowSvai(savedSnow === null ? true : savedSnow === '1');
+  hydratePriceLabelsFromConfig();
+
+  const savedMgr = localStorage.getItem('svai_calc_manager');
+  if (savedMgr) {
+    document.getElementById('manager_name').value = savedMgr;
+  }
+
+  const d = new Date();
+  const dayStr = String(d.getDate()).padStart(2, '0');
+  const monthStr = String(d.getMonth() + 1).padStart(2, '0');
+  document.getElementById('order_date').value = `${dayStr}.${monthStr}`;
+  document.getElementById('object_name').value = '4х2,3';
+
+  renderPileRadios();
+  const restored = loadSvaiState();
+  if (!restored) {
+    onDeliveryKmChange();
+  }
+}
+
+function saveManagerName() {
+  const val = document.getElementById('manager_name').value;
+  localStorage.setItem('svai_calc_manager', val);
+}
+
+function toggleSection(secId) {
+  const el = document.getElementById(secId);
+  if (el) el.classList.toggle('collapsed');
+}
+
+function renderPileRadios() {
+  const container = document.getElementById('piles_radios');
+  container.innerHTML = '';
+  PILES_DATA.forEach(p => {
+    const isChecked = state.selectedPileId === p.id;
+    container.innerHTML += `
+      <div class="option-row">
+        <div class="option-left">
+          <input type="radio" name="pile_type" id="${p.id}" ${isChecked ? 'checked' : ''} onchange="setPileType('${p.id}')">
+          <label for="${p.id}">${p.name}</label>
+        </div>
+        <div class="price-badge hideable-price">${p.price.toLocaleString('ru-RU')} ₽/шт</div>
+      </div>
+    `;
+  });
+}
+
+function setPileType(id) {
+  state.selectedPileId = id;
+  updateCalculation();
+}
+
+/* ПРЕСЕТЫ И РУЧНОЙ ВВОД */
+function applyPreset(name, count, key, btnEl) {
+  state.isManualMode = false;
+  state.activePresetKey = key;
+  document.getElementById('object_name').value = name;
+  document.querySelectorAll('.preset-btn').forEach(b => b.classList.remove('active'));
+  if (btnEl) btnEl.classList.add('active');
+  state.pileQty = count;
+  document.getElementById('piles_count').value = count;
+  updateCalculation();
+}
+
+function enableManualMode(btnEl) {
+  state.isManualMode = true;
+  state.activePresetKey = 'custom';
+  document.querySelectorAll('.preset-btn').forEach(b => b.classList.remove('active'));
+  if (btnEl) btnEl.classList.add('active');
+  updateCalculation();
+}
+
+function changePileQty(delta) {
+  state.pileQty = Math.max(1, state.pileQty + delta);
+  document.getElementById('piles_count').value = state.pileQty;
+  switchToCustomIfMismatched();
+  updateCalculation();
+}
+
+function onPileQtyInput(val) {
+  state.pileQty = Math.max(1, parseInt(val) || 1);
+  switchToCustomIfMismatched();
+  updateCalculation();
+}
+
+function switchToCustomIfMismatched() {
+  const presetCounts = { '2m': 4, '3m': 4, '4m': 4, '5m': 6, '6m': 6, '7m': 8, 'mod64': 9 };
+  if (!state.isManualMode && presetCounts[state.activePresetKey] !== state.pileQty) {
+    state.isManualMode = true;
+    state.activePresetKey = 'custom';
+    document.querySelectorAll('.preset-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById('btn_pr_manual').classList.add('active');
+  }
+}
+
+/* ЭЛЕКТРИЧЕСТВО И ГЕНЕРАТОР */
+function setPowerSite(hasPower) {
+  state.hasPower = hasPower;
+  const btnYes = document.getElementById('btn_power_yes');
+  const btnNo = document.getElementById('btn_power_no');
+  const chkGen = document.getElementById('chk_generator');
+
+  if (hasPower) {
+    btnYes.classList.add('active');
+    btnNo.classList.remove('active');
+    state.generatorNeeded = false;
+    chkGen.checked = false;
+  } else {
+    btnNo.classList.add('active');
+    btnYes.classList.remove('active');
+    state.generatorNeeded = true;
+    chkGen.checked = true;
+  }
+  updateCalculation();
+}
+
+function onGeneratorManualChange(checked) {
+  state.generatorNeeded = checked;
+  updateCalculation();
+}
+
+function setCarryDistance(price) {
+  state.carryPrice = price;
+  if (price === SVAI_CFG.carry.upTo50.price) state.carryName = SVAI_CFG.carry.upTo50.label;
+  else if (price === SVAI_CFG.carry.from50.price) state.carryName = SVAI_CFG.carry.from50.label;
+  else if (price === SVAI_CFG.carry.over100.price) state.carryName = SVAI_CFG.carry.over100.label;
+  updateCalculation();
+}
+
+/* ДОСТАВКА */
+function onDeliveryKmChange() {
+  const km = parseInt(document.getElementById('delivery_km').value) || 0;
+  state.deliveryKm = km;
+  let price = SVAI_CFG.delivery.basePrice;
+  if (km > SVAI_CFG.delivery.thresholdKm) {
+    price = km * SVAI_CFG.delivery.pricePerKm;
+  }
+  state.deliveryPrice = price;
+  document.getElementById('delivery_price').value = price;
+  updateCalculation();
+}
+
+function onCustomDeliveryPrice() {
+  state.deliveryPrice = parseInt(document.getElementById('delivery_price').value) || 0;
+  updateCalculation();
+}
+
+/* ОТРИСОВКА СХЕМ СВАЙНОГО ПОЛЯ (С РАЗМЕРАМИ ПО ЦЕНТРАМ) */
+function renderSchemeSvg() {
+  const canvas = document.getElementById('scheme_canvas');
+  const header = document.getElementById('scheme_header_title');
+  const qty = state.pileQty;
+  const key = state.activePresetKey;
+
+  if (key === '2m' || (key === 'custom' && qty === 4 && document.getElementById('object_name').value.includes('2'))) {
+    header.textContent = 'Схема: Бытовка 2м (4 сваи)';
+    canvas.innerHTML = `
+      <svg viewBox="0 0 450 160">
+        <rect x="75" y="38" width="300" height="14" fill="#f59e0b" rx="2"/>
+        <rect x="75" y="108" width="300" height="14" fill="#f59e0b" rx="2"/>
+        <rect x="135" y="30" width="28" height="30" fill="#64748b" stroke="#334155" stroke-width="1.5" rx="2"/>
+        <rect x="287" y="30" width="28" height="30" fill="#64748b" stroke="#334155" stroke-width="1.5" rx="2"/>
+        <rect x="135" y="100" width="28" height="30" fill="#64748b" stroke="#334155" stroke-width="1.5" rx="2"/>
+        <rect x="287" y="100" width="28" height="30" fill="#64748b" stroke="#334155" stroke-width="1.5" rx="2"/>
+        <line x1="149" y1="20" x2="301" y2="20" stroke="#0f172a" stroke-width="1.2"/>
+        <line x1="149" y1="14" x2="149" y2="26" stroke="#0f172a" stroke-width="1.2"/>
+        <line x1="301" y1="14" x2="301" y2="26" stroke="#0f172a" stroke-width="1.2"/>
+        <text x="225" y="16" font-size="11" font-weight="700" text-anchor="middle" fill="#0f172a">1,5 м</text>
+        <line x1="48" y1="45" x2="48" y2="115" stroke="#0f172a" stroke-width="1.2"/>
+        <line x1="42" y1="45" x2="54" y2="45" stroke="#0f172a" stroke-width="1.2"/>
+        <line x1="42" y1="115" x2="54" y2="115" stroke="#0f172a" stroke-width="1.2"/>
+        <text x="35" y="84" font-size="11" font-weight="700" text-anchor="middle" fill="#0f172a" transform="rotate(-90 35 84)">1,5 м</text>
+        <line x1="75" y1="144" x2="375" y2="144" stroke="#0f172a" stroke-width="1.2"/>
+        <line x1="75" y1="138" x2="75" y2="150" stroke="#0f172a" stroke-width="1.2"/>
+        <line x1="375" y1="138" x2="375" y2="150" stroke="#0f172a" stroke-width="1.2"/>
+        <text x="225" y="156" font-size="11" font-weight="700" text-anchor="middle" fill="#0f172a">2,0 м</text>
+      </svg>
+    `;
+  } else if (key === '3m') {
+    header.textContent = 'Схема: Бытовка 3м (4 сваи)';
+    canvas.innerHTML = `
+      <svg viewBox="0 0 450 160">
+        <rect x="65" y="38" width="320" height="14" fill="#f59e0b" rx="2"/>
+        <rect x="65" y="108" width="320" height="14" fill="#f59e0b" rx="2"/>
+        <rect x="105" y="30" width="28" height="30" fill="#64748b" stroke="#334155" stroke-width="1.5" rx="2"/>
+        <rect x="317" y="30" width="28" height="30" fill="#64748b" stroke="#334155" stroke-width="1.5" rx="2"/>
+        <rect x="105" y="100" width="28" height="30" fill="#64748b" stroke="#334155" stroke-width="1.5" rx="2"/>
+        <rect x="317" y="100" width="28" height="30" fill="#64748b" stroke="#334155" stroke-width="1.5" rx="2"/>
+        <line x1="119" y1="20" x2="331" y2="20" stroke="#0f172a" stroke-width="1.2"/>
+        <line x1="119" y1="14" x2="119" y2="26" stroke="#0f172a" stroke-width="1.2"/>
+        <line x1="331" y1="14" x2="331" y2="26" stroke="#0f172a" stroke-width="1.2"/>
+        <text x="225" y="16" font-size="11" font-weight="700" text-anchor="middle" fill="#0f172a">2,4 м</text>
+        <line x1="45" y1="45" x2="45" y2="115" stroke="#0f172a" stroke-width="1.2"/>
+        <line x1="39" y1="45" x2="51" y2="45" stroke="#0f172a" stroke-width="1.2"/>
+        <line x1="39" y1="115" x2="51" y2="115" stroke="#0f172a" stroke-width="1.2"/>
+        <text x="32" y="84" font-size="11" font-weight="700" text-anchor="middle" fill="#0f172a" transform="rotate(-90 32 84)">1,5 м</text>
+        <line x1="65" y1="144" x2="385" y2="144" stroke="#0f172a" stroke-width="1.2"/>
+        <line x1="65" y1="138" x2="65" y2="150" stroke="#0f172a" stroke-width="1.2"/>
+        <line x1="385" y1="138" x2="385" y2="150" stroke="#0f172a" stroke-width="1.2"/>
+        <text x="225" y="156" font-size="11" font-weight="700" text-anchor="middle" fill="#0f172a">3,0 м</text>
+      </svg>
+    `;
+  } else if (key === '4m' || (key === 'custom' && qty === 4)) {
+    header.textContent = 'Схема: Бытовка 4м (4 сваи)';
+    canvas.innerHTML = `
+      <svg viewBox="0 0 450 160">
+        <rect x="55" y="38" width="340" height="14" fill="#f59e0b" rx="2"/>
+        <rect x="55" y="108" width="340" height="14" fill="#f59e0b" rx="2"/>
+        <rect x="80" y="30" width="28" height="30" fill="#64748b" stroke="#334155" stroke-width="1.5" rx="2"/>
+        <rect x="342" y="30" width="28" height="30" fill="#64748b" stroke="#334155" stroke-width="1.5" rx="2"/>
+        <rect x="80" y="100" width="28" height="30" fill="#64748b" stroke="#334155" stroke-width="1.5" rx="2"/>
+        <rect x="342" y="100" width="28" height="30" fill="#64748b" stroke="#334155" stroke-width="1.5" rx="2"/>
+        <line x1="94" y1="20" x2="356" y2="20" stroke="#0f172a" stroke-width="1.2"/>
+        <line x1="94" y1="14" x2="94" y2="26" stroke="#0f172a" stroke-width="1.2"/>
+        <line x1="356" y1="14" x2="356" y2="26" stroke="#0f172a" stroke-width="1.2"/>
+        <text x="225" y="16" font-size="11" font-weight="700" text-anchor="middle" fill="#0f172a">3,4 м</text>
+        <line x1="38" y1="45" x2="38" y2="115" stroke="#0f172a" stroke-width="1.2"/>
+        <line x1="32" y1="45" x2="44" y2="45" stroke="#0f172a" stroke-width="1.2"/>
+        <line x1="32" y1="115" x2="44" y2="115" stroke="#0f172a" stroke-width="1.2"/>
+        <text x="26" y="84" font-size="11" font-weight="700" text-anchor="middle" fill="#0f172a" transform="rotate(-90 26 84)">1,5 м</text>
+        <line x1="55" y1="144" x2="395" y2="144" stroke="#0f172a" stroke-width="1.2"/>
+        <line x1="55" y1="138" x2="55" y2="150" stroke="#0f172a" stroke-width="1.2"/>
+        <line x1="395" y1="138" x2="395" y2="150" stroke="#0f172a" stroke-width="1.2"/>
+        <text x="225" y="156" font-size="11" font-weight="700" text-anchor="middle" fill="#0f172a">4,0 м</text>
+      </svg>
+    `;
+  } else if (key === '5m' || (key === 'custom' && qty === 6 && document.getElementById('object_name').value.includes('5'))) {
+    header.textContent = 'Схема: Бытовка 5м (6 свай)';
+    canvas.innerHTML = `
+      <svg viewBox="0 0 450 160">
+        <rect x="45" y="38" width="360" height="14" fill="#f59e0b" rx="2"/>
+        <rect x="45" y="108" width="360" height="14" fill="#f59e0b" rx="2"/>
+        <rect x="65" y="30" width="28" height="30" fill="#64748b" stroke="#334155" stroke-width="1.5" rx="2"/>
+        <rect x="211" y="30" width="28" height="30" fill="#64748b" stroke="#334155" stroke-width="1.5" rx="2"/>
+        <rect x="357" y="30" width="28" height="30" fill="#64748b" stroke="#334155" stroke-width="1.5" rx="2"/>
+        <rect x="65" y="100" width="28" height="30" fill="#64748b" stroke="#334155" stroke-width="1.5" rx="2"/>
+        <rect x="211" y="100" width="28" height="30" fill="#64748b" stroke="#334155" stroke-width="1.5" rx="2"/>
+        <rect x="357" y="100" width="28" height="30" fill="#64748b" stroke="#334155" stroke-width="1.5" rx="2"/>
+        <line x1="79" y1="20" x2="225" y2="20" stroke="#0f172a" stroke-width="1.2"/>
+        <line x1="225" y1="20" x2="371" y2="20" stroke="#0f172a" stroke-width="1.2"/>
+        <line x1="79" y1="14" x2="79" y2="26" stroke="#0f172a" stroke-width="1.2"/>
+        <line x1="225" y1="14" x2="225" y2="26" stroke="#0f172a" stroke-width="1.2"/>
+        <line x1="371" y1="14" x2="371" y2="26" stroke="#0f172a" stroke-width="1.2"/>
+        <text x="152" y="16" font-size="11" font-weight="700" text-anchor="middle" fill="#0f172a">2,3 м</text>
+        <text x="298" y="16" font-size="11" font-weight="700" text-anchor="middle" fill="#0f172a">2,3 м</text>
+        <line x1="30" y1="45" x2="30" y2="115" stroke="#0f172a" stroke-width="1.2"/>
+        <line x1="24" y1="45" x2="36" y2="45" stroke="#0f172a" stroke-width="1.2"/>
+        <line x1="24" y1="115" x2="36" y2="115" stroke="#0f172a" stroke-width="1.2"/>
+        <text x="20" y="84" font-size="11" font-weight="700" text-anchor="middle" fill="#0f172a" transform="rotate(-90 20 84)">1,5 м</text>
+        <line x1="45" y1="144" x2="405" y2="144" stroke="#0f172a" stroke-width="1.2"/>
+        <line x1="45" y1="138" x2="45" y2="150" stroke="#0f172a" stroke-width="1.2"/>
+        <line x1="405" y1="138" x2="405" y2="150" stroke="#0f172a" stroke-width="1.2"/>
+        <text x="225" y="156" font-size="11" font-weight="700" text-anchor="middle" fill="#0f172a">5,0 м</text>
+      </svg>
+    `;
+  } else if (key === '6m' || (key === 'custom' && qty === 6)) {
+    header.textContent = 'Схема: Бытовка 6м (6 свай)';
+    canvas.innerHTML = `
+      <svg viewBox="0 0 450 160">
+        <rect x="40" y="38" width="370" height="14" fill="#f59e0b" rx="2"/>
+        <rect x="40" y="108" width="370" height="14" fill="#f59e0b" rx="2"/>
+        <rect x="58" y="30" width="28" height="30" fill="#64748b" stroke="#334155" stroke-width="1.5" rx="2"/>
+        <rect x="211" y="30" width="28" height="30" fill="#64748b" stroke="#334155" stroke-width="1.5" rx="2"/>
+        <rect x="364" y="30" width="28" height="30" fill="#64748b" stroke="#334155" stroke-width="1.5" rx="2"/>
+        <rect x="58" y="100" width="28" height="30" fill="#64748b" stroke="#334155" stroke-width="1.5" rx="2"/>
+        <rect x="211" y="100" width="28" height="30" fill="#64748b" stroke="#334155" stroke-width="1.5" rx="2"/>
+        <rect x="364" y="100" width="28" height="30" fill="#64748b" stroke="#334155" stroke-width="1.5" rx="2"/>
+        <line x1="72" y1="20" x2="225" y2="20" stroke="#0f172a" stroke-width="1.2"/>
+        <line x1="225" y1="20" x2="378" y2="20" stroke="#0f172a" stroke-width="1.2"/>
+        <line x1="72" y1="14" x2="72" y2="26" stroke="#0f172a" stroke-width="1.2"/>
+        <line x1="225" y1="14" x2="225" y2="26" stroke="#0f172a" stroke-width="1.2"/>
+        <line x1="378" y1="14" x2="378" y2="26" stroke="#0f172a" stroke-width="1.2"/>
+        <text x="148" y="16" font-size="11" font-weight="700" text-anchor="middle" fill="#0f172a">2,7 м</text>
+        <text x="302" y="16" font-size="11" font-weight="700" text-anchor="middle" fill="#0f172a">2,7 м</text>
+        <line x1="26" y1="45" x2="26" y2="115" stroke="#0f172a" stroke-width="1.2"/>
+        <line x1="20" y1="45" x2="32" y2="45" stroke="#0f172a" stroke-width="1.2"/>
+        <line x1="20" y1="115" x2="32" y2="115" stroke="#0f172a" stroke-width="1.2"/>
+        <text x="16" y="84" font-size="11" font-weight="700" text-anchor="middle" fill="#0f172a" transform="rotate(-90 16 84)">1,5 м</text>
+        <line x1="40" y1="144" x2="410" y2="144" stroke="#0f172a" stroke-width="1.2"/>
+        <line x1="40" y1="138" x2="40" y2="150" stroke="#0f172a" stroke-width="1.2"/>
+        <line x1="410" y1="138" x2="410" y2="150" stroke="#0f172a" stroke-width="1.2"/>
+        <text x="225" y="156" font-size="11" font-weight="700" text-anchor="middle" fill="#0f172a">6,0 м</text>
+      </svg>
+    `;
+  } else if (key === '7m' || (key === 'custom' && qty === 8)) {
+    header.textContent = 'Схема: Бытовка 7м (8 свай)';
+    canvas.innerHTML = `
+      <svg viewBox="0 0 450 160">
+        <rect x="35" y="38" width="380" height="14" fill="#f59e0b" rx="2"/>
+        <rect x="35" y="108" width="380" height="14" fill="#f59e0b" rx="2"/>
+        <!-- 4 сваи сверху -->
+        <rect x="48" y="30" width="24" height="30" fill="#64748b" stroke="#334155" stroke-width="1.5" rx="2"/>
+        <rect x="156" y="30" width="24" height="30" fill="#64748b" stroke="#334155" stroke-width="1.5" rx="2"/>
+        <rect x="264" y="30" width="24" height="30" fill="#64748b" stroke="#334155" stroke-width="1.5" rx="2"/>
+        <rect x="372" y="30" width="24" height="30" fill="#64748b" stroke="#334155" stroke-width="1.5" rx="2"/>
+        <!-- 4 сваи снизу -->
+        <rect x="48" y="100" width="24" height="30" fill="#64748b" stroke="#334155" stroke-width="1.5" rx="2"/>
+        <rect x="156" y="100" width="24" height="30" fill="#64748b" stroke="#334155" stroke-width="1.5" rx="2"/>
+        <rect x="264" y="100" width="24" height="30" fill="#64748b" stroke="#334155" stroke-width="1.5" rx="2"/>
+        <rect x="372" y="100" width="24" height="30" fill="#64748b" stroke="#334155" stroke-width="1.5" rx="2"/>
+        <!-- Размеры по центрам сверху -->
+        <line x1="60" y1="18" x2="168" y2="18" stroke="#0f172a" stroke-width="1.2"/>
+        <line x1="168" y1="18" x2="276" y2="18" stroke="#0f172a" stroke-width="1.2"/>
+        <line x1="276" y1="18" x2="384" y2="18" stroke="#0f172a" stroke-width="1.2"/>
+        <line x1="60" y1="12" x2="60" y2="24" stroke="#0f172a" stroke-width="1.2"/>
+        <line x1="168" y1="12" x2="168" y2="24" stroke="#0f172a" stroke-width="1.2"/>
+        <line x1="276" y1="12" x2="276" y2="24" stroke="#0f172a" stroke-width="1.2"/>
+        <line x1="384" y1="12" x2="384" y2="24" stroke="#0f172a" stroke-width="1.2"/>
+        <text x="114" y="14" font-size="10.5" font-weight="700" text-anchor="middle" fill="#0f172a">2,2 м</text>
+        <text x="222" y="14" font-size="10.5" font-weight="700" text-anchor="middle" fill="#0f172a">2,2 м</text>
+        <text x="330" y="14" font-size="10.5" font-weight="700" text-anchor="middle" fill="#0f172a">2,2 м</text>
+        <!-- Ширина слева -->
+        <line x1="24" y1="45" x2="24" y2="115" stroke="#0f172a" stroke-width="1.2"/>
+        <line x1="18" y1="45" x2="30" y2="45" stroke="#0f172a" stroke-width="1.2"/>
+        <line x1="18" y1="115" x2="30" y2="115" stroke="#0f172a" stroke-width="1.2"/>
+        <text x="15" y="84" font-size="11" font-weight="700" text-anchor="middle" fill="#0f172a" transform="rotate(-90 15 84)">1,5 м</text>
+        <!-- Общая длина снизу -->
+        <line x1="35" y1="144" x2="415" y2="144" stroke="#0f172a" stroke-width="1.2"/>
+        <line x1="35" y1="138" x2="35" y2="150" stroke="#0f172a" stroke-width="1.2"/>
+        <line x1="415" y1="138" x2="415" y2="150" stroke="#0f172a" stroke-width="1.2"/>
+        <text x="225" y="156" font-size="11" font-weight="700" text-anchor="middle" fill="#0f172a">7,0 м</text>
+      </svg>
+    `;
+  } else if (key === 'mod64' || (key === 'custom' && qty === 9)) {
+    header.textContent = 'Схема: Модуль 6х4 м (9 свай)';
+    canvas.innerHTML = `
+      <svg viewBox="0 0 450 160">
+        <rect x="65" y="30" width="320" height="12" fill="#f59e0b" rx="2"/>
+        <rect x="65" y="76" width="320" height="12" fill="#f59e0b" rx="2"/>
+        <rect x="65" y="122" width="320" height="12" fill="#f59e0b" rx="2"/>
+        <!-- 9 свай 3х3 -->
+        <rect x="85" y="24" width="24" height="24" fill="#64748b" stroke="#334155" stroke-width="1.5" rx="2"/>
+        <rect x="213" y="24" width="24" height="24" fill="#64748b" stroke="#334155" stroke-width="1.5" rx="2"/>
+        <rect x="341" y="24" width="24" height="24" fill="#64748b" stroke="#334155" stroke-width="1.5" rx="2"/>
+        <rect x="85" y="70" width="24" height="24" fill="#64748b" stroke="#334155" stroke-width="1.5" rx="2"/>
+        <rect x="213" y="70" width="24" height="24" fill="#64748b" stroke="#334155" stroke-width="1.5" rx="2"/>
+        <rect x="341" y="70" width="24" height="24" fill="#64748b" stroke="#334155" stroke-width="1.5" rx="2"/>
+        <rect x="85" y="116" width="24" height="24" fill="#64748b" stroke="#334155" stroke-width="1.5" rx="2"/>
+        <rect x="213" y="116" width="24" height="24" fill="#64748b" stroke="#334155" stroke-width="1.5" rx="2"/>
+        <rect x="341" y="116" width="24" height="24" fill="#64748b" stroke="#334155" stroke-width="1.5" rx="2"/>
+        <!-- Размеры по длине сверху -->
+        <line x1="97" y1="14" x2="225" y2="14" stroke="#0f172a" stroke-width="1.2"/>
+        <line x1="225" y1="14" x2="353" y2="14" stroke="#0f172a" stroke-width="1.2"/>
+        <line x1="97" y1="8" x2="97" y2="20" stroke="#0f172a" stroke-width="1.2"/>
+        <line x1="225" y1="8" x2="225" y2="20" stroke="#0f172a" stroke-width="1.2"/>
+        <line x1="353" y1="8" x2="353" y2="20" stroke="#0f172a" stroke-width="1.2"/>
+        <text x="161" y="11" font-size="10.5" font-weight="700" text-anchor="middle" fill="#0f172a">2,8 м</text>
+        <text x="289" y="11" font-size="10.5" font-weight="700" text-anchor="middle" fill="#0f172a">2,8 м</text>
+        <!-- Размеры по ширине слева -->
+        <line x1="45" y1="36" x2="45" y2="82" stroke="#0f172a" stroke-width="1.2"/>
+        <line x1="45" y1="82" x2="45" y2="128" stroke="#0f172a" stroke-width="1.2"/>
+        <line x1="39" y1="36" x2="51" y2="36" stroke="#0f172a" stroke-width="1.2"/>
+        <line x1="39" y1="82" x2="51" y2="82" stroke="#0f172a" stroke-width="1.2"/>
+        <line x1="39" y1="128" x2="51" y2="128" stroke="#0f172a" stroke-width="1.2"/>
+        <text x="33" y="62" font-size="10" font-weight="700" text-anchor="middle" fill="#0f172a" transform="rotate(-90 33 62)">1,8 м</text>
+        <text x="33" y="108" font-size="10" font-weight="700" text-anchor="middle" fill="#0f172a" transform="rotate(-90 33 108)">1,8 м</text>
+        <!-- Нижняя подпись -->
+        <line x1="65" y1="148" x2="385" y2="148" stroke="#0f172a" stroke-width="1.2"/>
+        <line x1="65" y1="142" x2="65" y2="154" stroke="#0f172a" stroke-width="1.2"/>
+        <line x1="385" y1="142" x2="385" y2="154" stroke="#0f172a" stroke-width="1.2"/>
+        <text x="225" y="157" font-size="11" font-weight="700" text-anchor="middle" fill="#0f172a">6,0 х 4,0 м</text>
+      </svg>
+    `;
+  } else {
+    header.textContent = `Индивидуальное свайное поле: ${qty} свай`;
+    canvas.innerHTML = `
+      <svg viewBox="0 0 450 160">
+        <rect x="70" y="30" width="310" height="100" fill="#f8fafc" stroke="#94a3b8" stroke-dasharray="4 4" rx="4"/>
+        <text x="225" y="75" font-size="13" font-weight="700" text-anchor="middle" fill="#334155">Индивидуальный расчет: ${qty} шт.</text>
+        <text x="225" y="95" font-size="11" text-anchor="middle" fill="#64748b">Монтажная схема формируется инженером по проекту</text>
+      </svg>
+    `;
+  }
+}
+
+/* ОСНОВНОЙ ПЕРЕСЧЕТ И РЕНДЕР СМЕТЫ */
+function updateCalculation() {
+  const pile = PILES_DATA.find(p => p.id === state.selectedPileId) || PILES_DATA[2];
+  const qty = state.pileQty;
+  const pileBaseTotal = pile.price * qty;
+
+  // Доплата за минимальный заказ (из config/prices_svai.js)
+  const isSmallOrder = qty <= SVAI_CFG.smallOrder.thresholdQty;
+  const smallOrderSurcharge = isSmallOrder ? SVAI_CFG.smallOrder.surchargePrice : 0;
+  
+  // Плашка для менеджера слева видна
+  document.getElementById('under_four_alert').style.display = isSmallOrder ? 'flex' : 'none';
+
+  // Генератор
+  const genCost = state.generatorNeeded ? SVAI_CFG.generatorPrice : 0;
+
+  // Пронос
+  const carryCost = state.carryPrice;
+
+  // Доставка
+  const isDeliv = document.getElementById('delivery_included').checked;
+  state.deliveryIncluded = isDeliv;
+  const delivCost = isDeliv ? state.deliveryPrice : 0;
+
+  // ИТОГО
+  const totalSum = pileBaseTotal + smallOrderSurcharge + genCost + carryCost + delivCost;
+
+  // Обновление таблицы справа (В ПРАВОЙ КОЛОНКЕ ДОБАВЛЕНА СТРОКА ДОПЛАТЫ)
+  const tbody = document.getElementById('kp_table_body');
+  tbody.innerHTML = '';
+
+  // 1. Сваи с установкой (базовая стоимость за штуку и сумма без наценки)
+  let trPile = document.createElement('tr');
+  trPile.innerHTML = `
+    <td><strong>${pile.name} с установкой</strong></td>
+    <td style="text-align:center; font-weight:700;">${qty} шт.</td>
+    <td class="hideable-price" style="text-align:right; font-weight:700; white-space:nowrap;">${pileBaseTotal.toLocaleString('ru-RU')} руб.</td>
+  `;
+  tbody.appendChild(trPile);
+
+  // 2. Упоминание доплаты за малый объем в правой колонке
+  if (isSmallOrder) {
+    let trSurcharge = document.createElement('tr');
+    trSurcharge.innerHTML = `
+      <td style="color:#b91c1c; font-weight:600;">Доплата за минимальный монтаж (до ${SVAI_CFG.smallOrder.thresholdQty} свай включительно)</td>
+      <td style="text-align:center; font-weight:700;">1</td>
+      <td class="hideable-price" style="text-align:right; font-weight:700; white-space:nowrap; color:#b91c1c;">${SVAI_CFG.smallOrder.surchargePrice.toLocaleString('ru-RU')} руб.</td>
+    `;
+    tbody.appendChild(trSurcharge);
+  }
+
+  // 3. Доставка оборудования
+  if (isDeliv) {
+    let trDel = document.createElement('tr');
+    trDel.innerHTML = `
+      <td>Доставка бура и оборудования (${state.deliveryKm} км от Медведково)</td>
+      <td style="text-align:center; font-weight:700;">1</td>
+      <td class="hideable-price" style="text-align:right; font-weight:700; white-space:nowrap;">${delivCost.toLocaleString('ru-RU')} руб.</td>
+    `;
+    tbody.appendChild(trDel);
+  }
+
+  // 4. Генератор
+  if (state.generatorNeeded) {
+    let trGen = document.createElement('tr');
+    trGen.innerHTML = `
+      <td>Генератор</td>
+      <td style="text-align:center; font-weight:700;">1</td>
+      <td class="hideable-price" style="text-align:right; font-weight:700; white-space:nowrap;">${SVAI_CFG.generatorPrice.toLocaleString('ru-RU')} руб.</td>
+    `;
+    tbody.appendChild(trGen);
+  }
+
+  // 5. Пронос
+  if (carryCost > 0) {
+    let trCar = document.createElement('tr');
+    trCar.innerHTML = `
+      <td>${state.carryName}</td>
+      <td style="text-align:center; font-weight:700;">1</td>
+      <td class="hideable-price" style="text-align:right; font-weight:700; white-space:nowrap;">${carryCost.toLocaleString('ru-RU')} руб.</td>
+    `;
+    tbody.appendChild(trCar);
+  }
+
+  // Блок условий оплаты
+  let trSummary = document.createElement('tr');
+  trSummary.innerHTML = `
+    <td colspan="3" class="tech-payment-info">
+      <div><strong>Форма оплаты:</strong> 100% оплата мастеру НАЛИЧНЫМИ по факту монтажа</div>
+      <div><strong>Сваи берем:</strong> минимум за 1 день до установки бытовки</div>
+    </td>
+  `;
+  tbody.appendChild(trSummary);
+
+  // Текстовые поля КП
+  document.getElementById('kp_out_date').textContent = document.getElementById('order_date').value || '—';
+  document.getElementById('kp_out_manager').textContent = document.getElementById('manager_name').value || '—';
+  
+  let rawObj = document.getElementById('object_name').value.trim() || '4х2,3';
+  let formattedObj = rawObj.toLowerCase().startsWith('под ') ? rawObj : `Под бытовку ${rawObj}`;
+  document.getElementById('kp_out_object').textContent = formattedObj;
+  
+  document.getElementById('kp_out_addr').textContent = document.getElementById('client_addr').value || '—';
+  document.getElementById('kp_out_phone').textContent = document.getElementById('client_phone').value || '—';
+
+  document.getElementById('left_total').textContent = totalSum.toLocaleString('ru-RU');
+  document.getElementById('kp_total_sum').textContent = `${totalSum.toLocaleString('ru-RU')} руб.`;
+
+  lastSvaiTotal = totalSum;
+  renderSchemeSvg();
+  saveSvaiState();
+  if (window.CalcBridge) window.CalcBridge.notifyChange();
+}
+
+function toggleHidePrices() {
+  document.body.classList.toggle('hide-prices');
+  saveSvaiState();
+}
+
+function resetCalculator(ask) {
+  if (ask && !confirm('Очистить все параметры расчета?')) return;
+  localStorage.removeItem(SVAI_STATE_KEY);
+  document.body.classList.remove('hide-prices');
+  document.getElementById('object_name').value = '4х2,3';
+  document.getElementById('client_addr').value = '';
+  document.getElementById('client_phone').value = '';
+  document.getElementById('delivery_km').value = '0';
+  document.getElementById('delivery_price').value = String(SVAI_CFG.delivery.basePrice);
+  document.getElementById('carry_0').checked = true;
+  document.getElementById('delivery_included').checked = true;
+
+  state = getDefaultSvaiState();
+  document.getElementById('piles_count').value = state.pileQty;
+
+  document.querySelectorAll('.preset-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('btn_pr_4').classList.add('active');
+
+  setPowerSite(true);
+  setCarryDistance(SVAI_CFG.carry.upTo50.price);
+  renderPileRadios();
+  updateCalculation();
+}
+
+/* ГЕНЕРАЦИЯ ЗАЯВОК: ДЛЯ МАСТЕРА И ДЛЯ КЛИЕНТА (БЕЗ УПОМИНАНИЯ НАЦЕНКИ) */
+function openOrderModal(mode = 'master') {
+  state.currentModalMode = mode;
+  const pile = PILES_DATA.find(p => p.id === state.selectedPileId) || PILES_DATA[2];
+  const qty = state.pileQty;
+  const isSmall = qty <= SVAI_CFG.smallOrder.thresholdQty;
+  const pileCostCombined = (pile.price * qty) + (isSmall ? SVAI_CFG.smallOrder.surchargePrice : 0);
+
+  const dateVal = document.getElementById('order_date').value || '—';
+  
+  let rawObj = document.getElementById('object_name').value.trim() || '4х2,3';
+  let objectVal = rawObj.toLowerCase().startsWith('под ') ? rawObj : `Под бытовку ${rawObj}`;
+
+  const addrVal = document.getElementById('client_addr').value || 'Уточняется';
+  const phoneVal = document.getElementById('client_phone').value || '—';
+  const managerVal = document.getElementById('manager_name').value || '—';
+
+  const delivCost = state.deliveryIncluded ? state.deliveryPrice : 0;
+  const genCost = state.generatorNeeded ? SVAI_CFG.generatorPrice : 0;
+  const carryCost = state.carryPrice;
+  const total = pileCostCombined + delivCost + genCost + carryCost;
+
+  let electricText = '';
+  if (state.hasPower) {
+    electricText = state.generatorNeeded 
+      ? 'Электричество есть на участке, Генератор' 
+      : 'Электричество есть на участке';
+  } else {
+    electricText = 'Электричества нет на участке, Генератор';
+  }
+
+  let carryText = '';
+  if (carryCost > 0) {
+    carryText = `\n${state.carryName}: ${carryCost.toLocaleString('ru-RU')} руб.`;
+  }
+
+  let text = '';
+  if (mode === 'master') {
+    document.getElementById('modal_head_title').textContent = 'Готовая заявка монтажнику / мастеру';
+    text += `Заявка на установку свай: ${dateVal}\n`;
+    text += `${objectVal}\n\n`;
+    text += `${pile.name} - ${qty} шт с доставкой и установкой ${pileCostCombined.toLocaleString('ru-RU')} руб.\n\n`;
+    text += `Доставка бура и оборудования: ${addrVal}\n`;
+    text += `${delivCost.toLocaleString('ru-RU')} руб.\n`;
+    text += `${electricText}${carryText}\n\n`;
+    text += `Итого: ${total.toLocaleString('ru-RU')} руб.\n\n`;
+    text += `Контакты\n`;
+    text += `Номер клиента для связи: ${phoneVal}\n`;
+    text += `Всего: ${total.toLocaleString('ru-RU')} руб. оплата мастеру наличными\n`;
+    text += `Ответственный менеджер: ${managerVal}`;
+  } else {
+    /* ЗАЯВКА ДЛЯ КЛИЕНТА (СМЕТА БЕЗ УПОМИНАНИЯ НАЦЕНКИ ЗА МАЛЫЙ ОБЪЕМ) */
+    document.getElementById('modal_head_title').textContent = 'Заявка / Смета для клиента (без доплаты за малый объем)';
+    text += `Расчет свайного фундамента: ${dateVal}\n`;
+    text += `${objectVal}\n\n`;
+    text += `Сваи и монтаж: ${pile.name} — ${qty} шт.\n`;
+    text += `Стоимость фундамента: ${pileCostCombined.toLocaleString('ru-RU')} руб.\n\n`;
+    if (state.deliveryIncluded) {
+      text += `Доставка бура и оборудования: ${delivCost.toLocaleString('ru-RU')} руб.\n`;
+    }
+    if (state.generatorNeeded) {
+      text += `Аренда генератора: ${SVAI_CFG.generatorPrice.toLocaleString('ru-RU')} руб.\n`;
+    }
+    if (carryCost > 0) {
+      text += `${state.carryName}: ${carryCost.toLocaleString('ru-RU')} руб.\n`;
+    }
+    text += `Адрес объекта: ${addrVal}\n\n`;
+    text += `Итого к оплате: ${total.toLocaleString('ru-RU')} руб.\n\n`;
+    text += `Условия:\n`;
+    text += `• 100% оплата мастеру наличными по факту выполненного монтажа\n`;
+    text += `• Монтаж свай производится минимум за 1 день до доставки бытовки\n\n`;
+    text += `Ваш менеджер: ${managerVal} (АтомДомСтрой)`;
+  }
+
+  document.getElementById('modal_text').value = text;
+  document.getElementById('order_modal').classList.add('active');
+}
+
+function closeOrderModal() {
+  document.getElementById('order_modal').classList.remove('active');
+}
+
+function copyOrderText() {
+  const area = document.getElementById('modal_text');
+  area.select();
+  navigator.clipboard.writeText(area.value).then(() => {
+    alert('Заявка успешно скопирована в буфер обмена!');
+    closeOrderModal();
+  });
+}
+
+window.onload = function () {
+  init();
+  if (window.CalcBridge) {
+    window.CalcBridge.init({
+      calcId: 'svai',
+      applyTheme: applyThemeSvai,
+      applySnow: applySnowSvai,
+      getTotal: () => lastSvaiTotal,
+      hasData: () => {
+        const hasFields = ['client_phone', 'client_addr']
+          .some(id => (document.getElementById(id)?.value || '').trim() !== '');
+        const changed = state.selectedPileId !== 'p_76_20'
+          || state.pileQty !== 4
+          || state.activePresetKey !== '4m'
+          || state.generatorNeeded
+          || state.carryPrice > 0
+          || state.deliveryKm > 0
+          || !state.deliveryIncluded;
+        return hasFields || changed || lastSvaiTotal > 0;
+      },
+      getState: getSvaiSnapshot,
+      loadState: (snapshot) => {
+        if (!snapshot) return;
+        applySvaiSnapshot(snapshot);
+        saveSvaiState();
+      },
+      reset: () => resetCalculator(false)
+    });
+  }
+};
+</script>
+</body>
+</html>

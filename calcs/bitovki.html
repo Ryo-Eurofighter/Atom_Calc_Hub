@@ -1,0 +1,2349 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Калькулятор бытовок — АтомДомСтрой</title>
+  <style>
+    :root {
+      --primary: #1e3a8a;
+      --accent-red: #dc2626;
+      --accent-green: #15803d;
+      --accent-orange: #ea580c;
+      --border-color: #cbd5e1;
+      --border-subtle: #e2e8f0;
+      --text-main: #1e293b;
+      --text-heading: #0f172a;
+      --text-muted: #475569;
+      --header-bg: #2c3e50;
+      --bg-body: #e2e8f0;
+      --bg-app: #ffffff;
+      --bg-config: #f8fafc;
+      --bg-preview: #ffffff;
+      --bg-card: #ffffff;
+      --bg-card-hover: #f8fafc;
+      --bg-input: #ffffff;
+      --bg-disabled: #f1f5f9;
+      --bg-table-th: #f8fafc;
+      --bg-info-box: #f8fafc;
+      --bg-features: #f0fdf4;
+      --border-features: #bbf7d0;
+      --text-features: #166534;
+      --bg-note: #fffbeb;
+      --border-note: #fef3c7;
+      --bg-color-box: #fef9c3;
+      --border-color-box: #fde047;
+      --text-color-box: #713f12;
+      --border-color-input: #ca8a04;
+      --bg-sub-btn: #e2e8f0;
+      --bg-sub-btn-hover: #cbd5e1;
+      --bg-modal-head: #f1f5f9;
+    }
+
+    body.dark-theme {
+      --primary: #3b82f6;
+      --border-color: #2b394a;
+      --border-subtle: #24303f;
+      --text-main: #e2e8f0;
+      --text-heading: #f8fafc;
+      --text-muted: #94a3b8;
+      --header-bg: #1e293b;
+      --bg-body: #0b1017;
+      --bg-app: #17212b;
+      --bg-config: #131b24;
+      --bg-preview: #17212b;
+      --bg-card: #1e2a38;
+      --bg-card-hover: #243242;
+      --bg-input: #0e1621;
+      --bg-disabled: #161f29;
+      --bg-table-th: #1e2a38;
+      --bg-info-box: #1e2a38;
+      --bg-features: #132a1e;
+      --border-features: #1e4631;
+      --text-features: #86efac;
+      --bg-note: #2b2414;
+      --border-note: #4d3d19;
+      --bg-color-box: #292313;
+      --border-color-box: #52441b;
+      --text-color-box: #fde047;
+      --border-color-input: #856d23;
+      --bg-sub-btn: #2b394a;
+      --bg-sub-btn-hover: #38495e;
+      --bg-modal-head: #1e2a38;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; }
+    body { background-color: var(--bg-body); color: var(--text-main); font-size: 13px; }
+    .app-container { display: flex; flex-direction: row; min-height: 100vh; max-width: 1750px; margin: 0 auto; background: var(--bg-app); box-shadow: 0 4px 20px rgba(0,0,0,0.18); }
+    .config-panel { width: 50%; padding: 18px; border-right: 2px solid var(--border-color); overflow-y: auto; max-height: 100vh; background: var(--bg-config); }
+    .preview-panel { width: 50%; padding: 26px; overflow-y: auto; max-height: 100vh; background: var(--bg-preview); }
+
+    /* Кнопки */
+    .btn { display: inline-flex; align-items: center; justify-content: center; font-weight: 700; border-radius: 4px; padding: 9px 15px; cursor: pointer; border: none; text-transform: uppercase; font-size: 12px; }
+    .btn-red { background: var(--accent-red); color: #fff; }
+    .btn-red:hover { background: #b91c1c; }
+    .btn-green { background: var(--accent-green); color: #fff; }
+    .btn-green:hover { background: #166534; }
+    .btn-orange { background: var(--accent-orange); color: #fff; }
+    .btn-orange:hover { background: #c2410c; }
+    .btn-dark { background: #334155; color: #fff; }
+    .btn-dark:hover { background: #1e293b; }
+    .btn-full { width: 100%; margin-top: 8px; }
+
+    /* Кнопки темы и снега в шапке */
+    .theme-toggle-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 1px solid var(--border-color);
+      background: var(--bg-card);
+      color: var(--text-heading);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .theme-toggle-btn:hover {
+      background: var(--bg-card-hover);
+    }
+    .theme-toggle-btn svg {
+      width: 17px;
+      height: 17px;
+      fill: currentColor;
+    }
+    .theme-toggle-btn.snow-active {
+      border-color: #38bdf8;
+      color: #0284c7;
+      background: #f0f9ff;
+    }
+    body.dark-theme .theme-toggle-btn.snow-active {
+      border-color: #38bdf8;
+      color: #7dd3fc;
+      background: #172a3a;
+    }
+
+    /* Слой снежинок */
+    #snow_canvas {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 950;
+    }
+
+    /* Аккордеоны */
+    .section-wrap { margin-top: 12px; border: 1px solid var(--border-color); border-radius: 6px; overflow: hidden; background: var(--bg-card); }
+    .section-header { font-size: 13px; font-weight: 700; background: var(--header-bg); color: #fff; padding: 9px 14px; cursor: pointer; display: flex; justify-content: space-between; align-items: center; user-select: none; }
+    .section-header:hover { background: #1e2b37; }
+    .section-header .arrow { font-size: 11px; }
+    .section-wrap.collapsed .section-header .arrow { transform: rotate(-90deg); }
+    .section-wrap.collapsed .section-body { display: none; }
+    .section-body { padding: 12px; }
+
+    .top-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; border-bottom: 2px solid var(--border-color); padding-bottom: 10px; gap: 10px; }
+    .top-header h2 { font-size: 18px; font-weight: 800; color: var(--text-heading); }
+    .top-header-actions { display: flex; align-items: center; gap: 8px; }
+
+    .client-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; }
+    .input-box input, .input-box select, .input-box textarea { width: 100%; padding: 7px 10px; border: 1px solid var(--border-color); border-radius: 4px; font-size: 13px; background: var(--bg-input); color: var(--text-main); outline: none; }
+    .input-box input:focus, .input-box select:focus, .input-box textarea:focus { border-color: var(--primary); }
+
+    /* Планировки */
+    .plan-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-top: 6px; }
+    .plan-card { border: 2px solid var(--border-color); border-radius: 6px; padding: 6px 4px; text-align: center; cursor: pointer; background: var(--bg-card); }
+    .plan-card:hover { border-color: #94a3b8; }
+    .plan-card.active { border-color: #16a34a; background: #f0fdf4; box-shadow: 0 0 0 2px rgba(22, 163, 74, 0.3); }
+    body.dark-theme .plan-card.active { background: #132a1e; }
+    .plan-card svg { width: 100%; height: 55px; display: block; margin: 0 auto 3px; }
+    .plan-card span { font-size: 11px; font-weight: 600; color: var(--text-muted); }
+
+    /* Категории допов */
+    .extra-category-title { font-weight: 800; font-size: 12px; color: var(--primary); text-transform: uppercase; margin: 12px 0 6px; border-bottom: 2px solid var(--border-subtle); padding-bottom: 3px; }
+
+    /* Опции */
+    .option-row { display: flex; align-items: center; justify-content: space-between; padding: 6px 8px; background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: 4px; margin-bottom: 5px; }
+    .option-row.disabled { opacity: 0.55; background: var(--bg-disabled); pointer-events: none; }
+    .option-row:hover:not(.disabled) { background: var(--bg-card-hover); }
+    .option-left { display: flex; align-items: center; gap: 8px; flex: 1; }
+    .option-left input[type="radio"], .option-left input[type="checkbox"] { width: 17px; height: 17px; cursor: pointer; accent-color: var(--primary); }
+    .option-left label { font-size: 12.5px; font-weight: 600; cursor: pointer; user-select: none; color: var(--text-main); }
+    .option-right { display: flex; align-items: center; gap: 6px; }
+    .qty-input { width: 48px; text-align: center; padding: 4px; border: 1px solid var(--border-color); border-radius: 4px; font-weight: 700; font-size: 12px; background: var(--bg-input); color: var(--text-main); }
+    .price-custom-input { width: 80px; text-align: right; padding: 4px 6px; border: 1px solid var(--border-color); border-radius: 4px; font-weight: 700; color: var(--text-heading); font-size: 12px; background: var(--bg-input); }
+    .reset-sub-btn { font-size: 11px; padding: 4px 6px; background: var(--bg-sub-btn); border: none; border-radius: 3px; cursor: pointer; color: var(--text-muted); }
+    .reset-sub-btn:hover { background: var(--bg-sub-btn-hover); }
+
+    /* Цветная плашка подвыбора */
+    .color-select-box { background: var(--bg-color-box); border: 1px solid var(--border-color-box); padding: 8px 10px; border-radius: 4px; margin-bottom: 6px; font-size: 12.5px; font-weight: 600; color: var(--text-color-box); }
+    .color-select-box select, .color-select-box input[type="text"] { width: 100%; margin-top: 4px; padding: 6px; border: 1px solid var(--border-color-input); border-radius: 4px; font-size: 13px; font-weight: 600; background: var(--bg-input); color: var(--text-heading); outline: none; }
+
+    /* Блок Доставки */
+    .delivery-box { background: #1e293b; color: #fff; padding: 12px 14px; border-radius: 4px; font-weight: 700; margin-top: 8px; }
+    body.dark-theme .delivery-box { background: #0e1621; border: 1px solid var(--border-color); }
+    .delivery-calc-row { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; font-size: 13px; }
+    .delivery-calc-row input, .delivery-calc-row select { width: 140px; padding: 5px 8px; border-radius: 4px; border: none; font-weight: 700; font-size: 12px; background: #fff; color: #0f172a; }
+    body.dark-theme .delivery-calc-row input, body.dark-theme .delivery-calc-row select { background: #1e2a38; color: #f8fafc; border: 1px solid #334155; }
+    .delivery-calc-row input { text-align: right; width: 90px; }
+
+    /* Итог слева */
+    .total-box-left { background: #ea580c; color: #fff; padding: 12px 16px; border-radius: 4px; margin-top: 16px; font-size: 16px; font-weight: 800; display: flex; justify-content: space-between; align-items: center; }
+    .tax-options { margin-top: 10px; display: flex; gap: 14px; font-size: 12px; font-weight: 600; color: var(--text-main); }
+    .tax-options label { display: flex; align-items: center; gap: 5px; cursor: pointer; }
+
+    /* Правая панель (КП) */
+    .kp-header { display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid var(--text-heading); padding-bottom: 10px; margin-bottom: 14px; }
+    .kp-logo-area { display: flex; align-items: center; gap: 10px; }
+    .kp-logo-img { max-height: 52px; max-width: 140px; object-fit: contain; }
+    .kp-logo-fallback { width: 42px; height: 42px; border-radius: 50%; border: 3px solid #16a34a; display: flex; align-items: center; justify-content: center; font-size: 22px; font-weight: 900; color: #16a34a; }
+    .kp-logo-text { font-size: 19px; font-weight: 900; color: var(--text-heading); }
+    .kp-contacts { text-align: right; font-size: 11.5px; color: var(--text-muted); line-height: 1.35; }
+    .kp-contacts strong { color: var(--text-heading); }
+
+    .kp-info-box { background: var(--bg-info-box); border: 1px solid var(--border-subtle); border-radius: 4px; padding: 10px 14px; margin-bottom: 14px; font-size: 12.5px; line-height: 1.5; }
+    .kp-info-box span { font-weight: 700; color: var(--text-heading); }
+
+    .kp-table { width: 100%; border-collapse: collapse; margin-bottom: 14px; }
+    .kp-table th { background: var(--bg-table-th); padding: 8px 10px; font-weight: 700; text-align: left; border-bottom: 2px solid var(--border-color); font-size: 12.5px; color: var(--text-muted); }
+    .kp-table td { padding: 8px 10px; border-bottom: 1px solid var(--border-subtle); font-size: 12.5px; vertical-align: top; line-height: 1.55; color: var(--text-main); }
+    
+    .tech-sheet-title { font-weight: 800; font-size: 14px; color: var(--text-heading); margin-bottom: 6px; padding-left: 8px; border-left: 3px solid #2563eb; }
+    .tech-sheet-body { color: var(--text-main); margin-bottom: 6px; }
+    .tech-sheet-body div { margin-bottom: 2px; }
+    
+    /* Строки особенностей в таблице с ценами в столбик */
+    .kp-feature-head td { background: var(--bg-features); color: var(--text-features); font-weight: 800; font-size: 11.5px; text-transform: uppercase; padding: 6px 10px; border-top: 1px solid var(--border-features); border-bottom: 1px solid var(--border-features); }
+    .kp-feature-row td { background: var(--bg-features); color: var(--text-features); padding: 6px 10px; font-size: 12px; border-bottom: 1px solid var(--border-features); }
+    .kp-feature-row td.kp-price-col { color: var(--text-heading); font-weight: 700; }
+
+    .tech-payment-info { background: var(--bg-info-box); border-top: 1px dashed var(--border-color); padding-top: 10px; margin-top: 10px; color: var(--text-main); font-size: 12px; line-height: 1.5; }
+
+    .kp-plan-preview { text-align: center; margin-bottom: 16px; border: 1px solid var(--border-subtle); padding: 10px; border-radius: 4px; background: var(--bg-card); }
+    .kp-plan-preview h5 { font-size: 11.5px; text-transform: uppercase; color: var(--text-muted); margin-bottom: 6px; }
+    .kp-plan-preview svg { max-height: 130px; width: 100%; max-width: 250px; }
+
+    .kp-total-banner { background: #1e3a8a; color: #fff; padding: 12px 18px; border-radius: 6px; font-size: 19px; font-weight: 900; display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+    .kp-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+    /* Модальное окно */
+    .modal-overlay { position: fixed; inset: 0; background: rgba(10, 15, 25, 0.72); display: none; align-items: center; justify-content: center; z-index: 1000; padding: 16px; }
+    .modal-overlay.active { display: flex; }
+    .modal-window { background: var(--bg-app); width: 100%; max-width: 780px; border-radius: 8px; overflow: hidden; box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.35); display: flex; flex-direction: column; max-height: 92vh; border: 1px solid var(--border-color); }
+    .modal-head-grid { display: grid; grid-template-columns: 120px 100px 1fr 140px 1fr; gap: 8px; padding: 12px 16px; background: var(--bg-modal-head); border-bottom: 1px solid var(--border-color); font-size: 11px; }
+    .modal-head-grid div { display: flex; flex-direction: column; gap: 3px; font-weight: 700; color: var(--text-muted); }
+    .modal-head-grid input { padding: 5px 8px; border: 1px solid var(--border-color); border-radius: 4px; font-size: 12px; background: var(--bg-input); color: var(--text-heading); outline: none; }
+    .modal-body { padding: 14px 16px; overflow-y: auto; flex: 1; }
+    .modal-body textarea { width: 100%; height: 380px; padding: 12px; font-family: Consolas, Monaco, "Courier New", monospace; font-size: 12px; line-height: 1.5; border: 1px solid var(--border-color); border-radius: 4px; resize: none; background: var(--bg-input); color: var(--text-heading); outline: none; }
+    .modal-foot { padding: 10px 16px; background: var(--bg-modal-head); border-top: 1px solid var(--border-color); display: flex; justify-content: flex-end; gap: 10px; }
+
+    .hide-prices .hideable-price { display: none !important; }
+
+    @media print {
+      body, body.dark-theme {
+        --border-color: #cbd5e1;
+        --border-subtle: #e2e8f0;
+        --text-main: #1e293b;
+        --text-heading: #0f172a;
+        --text-muted: #475569;
+        --bg-body: #ffffff;
+        --bg-app: #ffffff;
+        --bg-preview: #ffffff;
+        --bg-card: #ffffff;
+        --bg-table-th: #f8fafc;
+        --bg-info-box: #f8fafc;
+        --bg-features: #f0fdf4;
+        --border-features: #bbf7d0;
+        --text-features: #166534;
+        --bg-note: #fffbeb;
+        --border-note: #fef3c7;
+        background: #fff !important;
+        color: #1e293b !important;
+      }
+      .config-panel, .kp-actions, .modal-overlay, #snow_canvas { display: none !important; }
+      .app-container { box-shadow: none; max-width: 100%; }
+      .preview-panel { width: 100%; padding: 0; max-height: none; overflow: visible; }
+    }
+    html.in-hub #snow_toggle_btn,
+    html.in-hub #theme_toggle_btn { display: none !important; }
+  </style>
+  <script src="../config/prices_bitovki.js"></script>
+  <script src="./bridge.js"></script>
+</head>
+<body>
+
+<canvas id="snow_canvas"></canvas>
+
+<div class="app-container">
+  <!-- ЛЕВАЯ ПАНЕЛЬ -->
+  <div class="config-panel">
+    <div class="top-header">
+      <h2>Настройка КП</h2>
+      <div class="top-header-actions">
+        <button class="theme-toggle-btn" id="snow_toggle_btn" onclick="toggleSnow()" title="Включить/выключить снег" aria-label="Снег">
+          <!-- Иконка снежинки подставляется скриптом -->
+        </button>
+        <button class="theme-toggle-btn" id="theme_toggle_btn" onclick="toggleTheme()" title="Переключить тему" aria-label="Переключить тему">
+          <!-- Иконка темы подставляется скриптом -->
+        </button>
+        <button class="btn btn-red" onclick="resetCalculator(true)">ОБНУЛИТЬ РАСЧЕТ</button>
+      </div>
+    </div>
+
+    <!-- Поля клиента -->
+    <div class="client-grid">
+      <div class="input-box"><input type="text" id="client_name" placeholder="ФИО Заказчика" oninput="updateKP()"></div>
+      <div class="input-box"><input type="text" id="client_phone" placeholder="Контактный номер" oninput="updateKP()"></div>
+      <div class="input-box"><input type="text" id="client_order" placeholder="Заказ (например, Для дачи)" oninput="updateKP()"></div>
+      <div class="input-box"><input type="text" id="client_addr" placeholder="Адрес объекта" oninput="updateKP()"></div>
+    </div>
+
+    <!-- 1. Размер конструкции -->
+    <div class="section-wrap" id="sec_size">
+      <div class="section-header" onclick="toggleSection('sec_size')">
+        <span>1. Размер конструкции</span>
+        <span class="arrow">▼</span>
+      </div>
+      <div class="section-body">
+        <div class="input-box" style="margin-bottom: 8px;">
+          <select id="size_select" onchange="onSizeChanged()">
+            <optgroup label="Бытовки деревянные">
+              <option value="wood_2">2 х 2.3 м</option>
+              <option value="wood_3" selected>3 х 2.3 м</option>
+              <option value="wood_4">4 х 2.3 м</option>
+              <option value="wood_5">5 х 2.3 м</option>
+              <option value="wood_6">6 х 2.3 м</option>
+              <option value="wood_7">7 х 2.3 м</option>
+            </optgroup>
+            <optgroup label="Блок-контейнеры (БК)">
+              <option value="bk_3">БК 3 х 2.4 м</option>
+              <option value="bk_4">БК 4 х 2.4 м</option>
+              <option value="bk_5">БК 5 х 2.4 м</option>
+              <option value="bk_6">БК 5.85 х 2.4 х 2.4 м</option>
+              <option value="bk_7">БК 7 х 2.4 м</option>
+            </optgroup>
+          </select>
+        </div>
+        <label style="display:flex; align-items:center; gap:8px; font-weight:600; cursor:pointer;">
+          <input type="checkbox" id="is_raspashonka" onchange="onRaspashonkaChange(this.checked)"> Бытовка РАСПАШОНКА (вход по центру, окна слева и справа)
+        </label>
+      </div>
+    </div>
+
+    <!-- 2. Планировка -->
+    <div class="section-wrap" id="sec_plan">
+      <div class="section-header" onclick="toggleSection('sec_plan')">
+        <span>2. Планировка</span>
+        <span class="arrow">▼</span>
+      </div>
+      <div class="section-body">
+        <div class="plan-grid" id="plan_grid"></div>
+        <button class="btn btn-dark btn-full" style="font-size:11px; padding:6px;" onclick="toggleMorePlans()" id="toggle_plan_btn">Показать остальные варианты</button>
+      </div>
+    </div>
+
+    <!-- 3. Варианты отделки снаружи -->
+    <div class="section-wrap" id="sec_outer">
+      <div class="section-header" onclick="toggleSection('sec_outer')">
+        <span>3. Варианты отделки снаружи (кол-во модулей)</span>
+        <span class="arrow">▼</span>
+      </div>
+      <div class="section-body">
+        <div id="outer_finish_options"></div>
+      </div>
+    </div>
+
+    <!-- 4. Варианты отделки внутри -->
+    <div class="section-wrap" id="sec_inner">
+      <div class="section-header" onclick="toggleSection('sec_inner')">
+        <span>4. Варианты отделки внутри</span>
+        <span class="arrow">▼</span>
+      </div>
+      <div class="section-body">
+        <div id="inner_finish_options"></div>
+        <div style="margin-top:12px; margin-bottom:6px; font-weight:700; color:var(--text-muted);">Утепление (пол, стены, потолок):</div>
+        <div id="insulation_options"></div>
+      </div>
+    </div>
+
+    <!-- 5. Каркас -->
+    <div class="section-wrap" id="sec_frame">
+      <div class="section-header" onclick="toggleSection('sec_frame')">
+        <span>5. Каркас конструкции</span>
+        <span class="arrow">▼</span>
+      </div>
+      <div class="section-body">
+        <div id="frame_options"></div>
+      </div>
+    </div>
+
+    <!-- 6. Дополнительные опции по категориям -->
+    <div class="section-wrap" id="sec_extras">
+      <div class="section-header" onclick="toggleSection('sec_extras')">
+        <span>6. Дополнительные опции и услуги</span>
+        <span class="arrow">▼</span>
+      </div>
+      <div class="section-body">
+        <div id="extra_services"></div>
+      </div>
+    </div>
+
+    <!-- 7. Производство и Доставка -->
+    <div class="section-wrap" id="sec_delivery">
+      <div class="section-header" onclick="toggleSection('sec_delivery')">
+        <span>7. Доставка</span>
+        <span class="arrow">▼</span>
+      </div>
+      <div class="section-body">
+        <label style="display:flex; align-items:center; gap:8px; font-weight:600; cursor:pointer; margin-bottom:8px;">
+          <input type="checkbox" id="delivery_included" checked onchange="updateKP()"> Включить доставку в расчет
+        </label>
+        <div class="delivery-box">
+          <div class="delivery-calc-row">
+            <span>Производство:</span>
+            <select id="delivery_region" onchange="onDeliveryParamsChanged()">
+              <option value="ramenskoe">Раменское (мин. 16 000 до 70 км, далее 120 р/км)</option>
+              <option value="ovrazhki">Овражки (мин. 14 500 до 50 км, далее 130 р/км)</option>
+              <option value="kraskovo">Красково (мин. 14 500 до 50 км, далее 130 р/км)</option>
+            </select>
+          </div>
+          <div class="delivery-calc-row">
+            <span>Расстояние от производства, км:</span>
+            <input type="number" id="delivery_km" value="0" min="0" oninput="onDeliveryParamsChanged()">
+          </div>
+          <div class="delivery-calc-row">
+            <span>Количество машин (доставок):</span>
+            <input type="number" id="delivery_count" value="1" min="1" max="50" oninput="onDeliveryParamsChanged()">
+          </div>
+          <div class="delivery-calc-row" style="margin-bottom:0; font-size:15px; margin-top:8px;">
+            <span>ДОСТАВКА ИТОГО:</span>
+            <div style="display:flex; align-items:center; gap:6px;">
+              <input type="number" id="delivery_price" value="16000" oninput="onCustomDeliveryPrice()">
+              <span>руб.</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 8. Примечание для КП -->
+    <div class="section-wrap" id="sec_note">
+      <div class="section-header" onclick="toggleSection('sec_note')">
+        <span>8. Примечание для КП</span>
+        <span class="arrow">▼</span>
+      </div>
+      <div class="section-body">
+        <div class="input-box">
+          <textarea id="kp_note" rows="2" placeholder="Эта информация будет видна заказчику..." oninput="updateKP()"></textarea>
+        </div>
+      </div>
+    </div>
+
+    <!-- Итог -->
+    <div class="total-box-left">
+      <span>ИТОГО: <span id="left_total">0</span> РУБ.</span>
+    </div>
+
+    <!-- Налоги -->
+    <div class="tax-options">
+      <label><input type="checkbox" id="tax_13" onchange="toggleTax('13')"> Без НДС 13%: <span id="tax_13_val">0</span> р.</label>
+      <label><input type="checkbox" id="tax_22" onchange="toggleTax('22')"> С НДС 22%: <span id="tax_22_val">0</span> р.</label>
+    </div>
+
+    <button class="btn btn-dark btn-full" style="margin-top: 14px;" onclick="toggleHidePrices()">СКРЫТЬ ЦЕНЫ</button>
+    <button class="btn btn-red btn-full" onclick="resetCalculator(true)">ОБНУЛИТЬ РАСЧЕТ</button>
+    <button class="btn btn-green btn-full" onclick="window.print()">СКАЧАТЬ / ПЕЧАТЬ КП</button>
+  </div>
+
+  <!-- ПРАВАЯ ПАНЕЛЬ: БЛАНК КП -->
+  <div class="preview-panel" id="kp_preview_area">
+    <div class="kp-header">
+      <div class="kp-logo-area">
+        <img src="logo.jpg" alt="Логотип" class="kp-logo-img" onerror="this.style.display='none'; document.getElementById('logo_fallback').style.display='flex';">
+        <div id="logo_fallback" class="kp-logo-fallback" style="display:none;">⌂</div>
+        <div>
+          <div style="font-size:11px; text-transform:uppercase; color:var(--text-muted); letter-spacing:1px; font-weight:700;">КОММЕРЧЕСКОЕ ПРЕДЛОЖЕНИЕ</div>
+          <div class="kp-logo-text">АтомДомСтрой</div>
+        </div>
+      </div>
+      <div class="kp-contacts">
+        <div><strong>Тел:</strong> 7 (995) 904-81-01</div>
+        <div><strong>WhatsApp:</strong> 7 (995) 122-13-56</div>
+        <div><strong>E-mail:</strong> AtomDomStroy@yandex.ru</div>
+        <div><strong>Telegram:</strong> @AtomDomStroy</div>
+      </div>
+    </div>
+
+    <div class="kp-info-box">
+      <div><strong>Заказчик:</strong> <span id="kp_out_client"></span></div>
+      <div><strong>Телефон:</strong> <span id="kp_out_phone"></span></div>
+      <div><strong>Заказ:</strong> <span id="kp_out_order"></span></div>
+      <div><strong>Адрес объекта:</strong> <span id="kp_out_addr"></span></div>
+      <div><strong>Размер конструкции:</strong> <span id="kp_out_size">3 х 2.3 м</span> <strong style="margin-left:8px; color:var(--primary);">(размер внутри: <span id="kp_out_inner_dim">2,7 х 2,1 м</span>)</strong></div>
+      <div style="display:flex; justify-content:space-between; margin-top:4px;">
+        <span><strong>Номер КП:</strong> <span id="kp_out_num">КП-2160</span></span>
+        <span><strong>Дата:</strong> <span id="kp_out_date"></span></span>
+      </div>
+    </div>
+
+    <!-- Таблица КП -->
+    <table class="kp-table">
+      <thead>
+        <tr>
+          <th>Наименование позиции</th>
+          <th style="width:65px; text-align:center;">Кол-во</th>
+          <th class="hideable-price" style="width:125px; text-align:right;">Цена</th>
+        </tr>
+      </thead>
+      <tbody id="kp_table_body"></tbody>
+    </table>
+
+    <!-- Схема планировки -->
+    <div class="kp-plan-preview">
+      <h5>СХЕМА ПЛАНИРОВКИ: <span id="kp_plan_title">Без планировки</span></h5>
+      <div id="kp_plan_svg_render"></div>
+    </div>
+
+    <!-- Примечание -->
+    <div id="kp_note_block" style="display:none; margin-bottom:14px; font-size:12.5px; background:var(--bg-note); border:1px solid var(--border-note); padding:10px 14px; border-radius:4px;">
+      <strong>Примечание:</strong> <span id="kp_note_text"></span>
+    </div>
+
+    <!-- Итого к оплате -->
+    <div class="kp-total-banner">
+      <span>ИТОГО К ОПЛАТЕ:</span>
+      <span id="kp_total_sum">0 руб.</span>
+    </div>
+
+    <!-- Кнопки заявок -->
+    <div class="kp-actions">
+      <button class="btn btn-green" onclick="openOrderModal('prod')">ЗАЯВКА ДЛЯ ПРОИЗВОДСТВА</button>
+      <button class="btn btn-orange" onclick="openOrderModal('client')">ЗАЯВКА ДЛЯ КЛИЕНТА</button>
+    </div>
+  </div>
+</div>
+
+<!-- МОДАЛЬНОЕ ОКНО -->
+<div class="modal-overlay" id="order_modal">
+  <div class="modal-window">
+    <div class="modal-head-grid">
+      <div>
+        <span>Дата:</span>
+        <input type="text" id="m_head_date" value="" oninput="onModalHeadChange()">
+      </div>
+      <div>
+        <span>Аванс:</span>
+        <input type="number" id="m_head_deposit" value="3000" oninput="onModalHeadChange()">
+      </div>
+      <div>
+        <span>Заказчик:</span>
+        <input type="text" id="m_head_name" placeholder="ФИО Заказчика" oninput="onModalHeadChange()">
+      </div>
+      <div>
+        <span>Телефон:</span>
+        <input type="text" id="m_head_phone" placeholder="Контактный номер" oninput="onModalHeadChange()">
+      </div>
+      <div>
+        <span>Адрес:</span>
+        <input type="text" id="m_head_addr" placeholder="Адрес объекта" oninput="onModalHeadChange()">
+      </div>
+    </div>
+    <div class="modal-body">
+      <textarea id="modal_text"></textarea>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-dark" onclick="closeOrderModal()">ОТМЕНА</button>
+      <button class="btn btn-green" id="modal_action_btn" onclick="copyOrderText()">СКОПИРОВАТЬ В БУФЕР</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const STATE_STORAGE_KEY = 'hub_state_bitovki';
+const PRICES_CFG = window.PRICES_BITOVKI;
+const PRICES_CONST = PRICES_CFG.constants;
+
+/* ПУНКТЫ, ИСКЛЮЧЕННЫЕ ИЗ РАСЧЁТА СБОРКИ НА УЧАСТКЕ (27%) */
+const ASSEMBLY_EXCLUDED_EXTRAS = new Set([
+  // Все окна и ставни, проем под окно
+  'win_none',
+  'win_wood_extra',
+  'win_wood_50',
+  'win_pvc_50',
+  'win_pvc_90',
+  'win_pvc_100',
+  'win_opening',
+  'win_shutters',
+  // Дверь металлическая и проем под дверь
+  'door_metal_ru',
+  'door_opening',
+  // Покраска антисептиком (дно, пол/каркас)
+  'paint_antiseptic_bot',
+  'paint_antiseptic_floor',
+  // Платная электрика
+  'electric_no_conn',
+  'electric_with_conn',
+  // Крыша цветная, крыша скат по длине
+  'roof_colored',
+  'roof_slope_length',
+  // Веранды
+  'veranda_pm',
+  'veranda_pm_podshiv',
+  'veranda_imit_pm',
+  'veranda_imit_podshiv',
+  // Соединение модулей
+  'join_modules_wood',
+  'join_modules_bk',
+  // Кровати, доп. ступени, доп. блоки, рубероид, туалеты
+  'bed_1tier',
+  'bed_2tier',
+  'extra_steps',
+  'extra_block_item',
+  'ruberoide_block',
+  'wc_standard',
+  'wc_shower',
+  'wc_prof',
+  'wc_house_painted',
+  'wc_shower_painted'
+]);
+
+/* ТЁМНАЯ ТЕМА */
+const MOON_SVG = '<svg viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>';
+const SUN_SVG = '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
+const SNOW_BTN_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="2" x2="12" y2="22"/><line x1="2" y1="12" x2="22" y2="12"/><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/><line x1="19.07" y1="4.93" x2="4.93" y2="19.07"/><polyline points="9 4 12 7 15 4"/><polyline points="15 20 12 17 9 20"/><polyline points="4 9 7 12 4 15"/><polyline points="20 15 17 12 20 9"/></svg>';
+
+function applyTheme(isDark) {
+  document.body.classList.toggle('dark-theme', isDark);
+  const btn = document.getElementById('theme_toggle_btn');
+  if (btn) {
+    btn.innerHTML = isDark ? SUN_SVG : MOON_SVG;
+    btn.title = isDark ? 'Включить светлую тему' : 'Включить тёмную тему';
+  }
+}
+
+function toggleTheme() {
+  const isDark = !document.body.classList.contains('dark-theme');
+  localStorage.setItem('ads_dark_theme', isDark ? '1' : '0');
+  applyTheme(isDark);
+}
+
+/* НОВОГОДНИЕ СНЕЖИНКИ */
+let snowEnabled = true;
+let snowAnimId = null;
+let snowflakes = [];
+
+function applySnowState(enabled) {
+  snowEnabled = enabled;
+  const btn = document.getElementById('snow_toggle_btn');
+  const canvas = document.getElementById('snow_canvas');
+  if (btn) {
+    btn.innerHTML = SNOW_BTN_SVG;
+    btn.classList.toggle('snow-active', enabled);
+    btn.title = enabled ? 'Выключить снег' : 'Включить снег';
+  }
+  if (!canvas) return;
+  if (enabled) {
+    canvas.style.display = 'block';
+    startSnow();
+  } else {
+    canvas.style.display = 'none';
+    if (snowAnimId) {
+      cancelAnimationFrame(snowAnimId);
+      snowAnimId = null;
+    }
+    const ctx = canvas.getContext('2d');
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+  }
+}
+
+function toggleSnow() {
+  const next = !snowEnabled;
+  localStorage.setItem('ads_snow_enabled', next ? '1' : '0');
+  applySnowState(next);
+}
+
+function drawSnowflakePattern(ctx, pattern, r) {
+  ctx.beginPath();
+  switch (pattern) {
+    case 0: {
+      for (let i = 0; i < 6; i++) {
+        const a = (i * Math.PI) / 3;
+        const cos = Math.cos(a), sin = Math.sin(a);
+        ctx.moveTo(0, 0);
+        ctx.lineTo(cos * r, sin * r);
+        const bx = cos * r * 0.62, by = sin * r * 0.62;
+        const bLen = r * 0.34;
+        ctx.moveTo(bx, by);
+        ctx.lineTo(bx + Math.cos(a + 0.55) * bLen, by + Math.sin(a + 0.55) * bLen);
+        ctx.moveTo(bx, by);
+        ctx.lineTo(bx + Math.cos(a - 0.55) * bLen, by + Math.sin(a - 0.55) * bLen);
+      }
+      break;
+    }
+    case 1: {
+      for (let i = 0; i < 6; i++) {
+        const a = (i * Math.PI) / 3;
+        const cos = Math.cos(a), sin = Math.sin(a);
+        ctx.moveTo(0, 0);
+        ctx.lineTo(cos * r, sin * r);
+        [0.45, 0.75].forEach((pos, idx) => {
+          const bx = cos * r * pos, by = sin * r * pos;
+          const bLen = r * (idx === 0 ? 0.32 : 0.22);
+          ctx.moveTo(bx, by);
+          ctx.lineTo(bx + Math.cos(a + 0.6) * bLen, by + Math.sin(a + 0.6) * bLen);
+          ctx.moveTo(bx, by);
+          ctx.lineTo(bx + Math.cos(a - 0.6) * bLen, by + Math.sin(a - 0.6) * bLen);
+        });
+      }
+      break;
+    }
+    case 2: {
+      for (let i = 0; i < 6; i++) {
+        const a = (i * Math.PI) / 3;
+        const aNext = ((i + 1) * Math.PI) / 3;
+        ctx.moveTo(0, 0);
+        ctx.lineTo(Math.cos(a) * r, Math.sin(a) * r);
+        ctx.moveTo(Math.cos(a) * r * 0.52, Math.sin(a) * r * 0.52);
+        ctx.lineTo(Math.cos(aNext) * r * 0.52, Math.sin(aNext) * r * 0.52);
+      }
+      break;
+    }
+    case 3: {
+      for (let i = 0; i < 8; i++) {
+        const a = (i * Math.PI) / 4;
+        const len = i % 2 === 0 ? r : r * 0.58;
+        ctx.moveTo(0, 0);
+        ctx.lineTo(Math.cos(a) * len, Math.sin(a) * len);
+      }
+      break;
+    }
+    case 4: {
+      for (let i = 0; i < 6; i++) {
+        const a = (i * Math.PI) / 3;
+        const cos = Math.cos(a), sin = Math.sin(a);
+        ctx.moveTo(0, 0);
+        ctx.lineTo(cos * r * 0.85, sin * r * 0.85);
+        const cx = cos * r * 0.78, cy = sin * r * 0.78;
+        const d = r * 0.24;
+        ctx.moveTo(cx + cos * d, cy + sin * d);
+        ctx.lineTo(cx + Math.cos(a + Math.PI / 2) * d * 0.7, cy + Math.sin(a + Math.PI / 2) * d * 0.7);
+        ctx.lineTo(cx - cos * d, cy - sin * d);
+        ctx.lineTo(cx - Math.cos(a + Math.PI / 2) * d * 0.7, cy - Math.sin(a + Math.PI / 2) * d * 0.7);
+        ctx.closePath();
+      }
+      break;
+    }
+    case 5: {
+      for (let i = 0; i < 6; i++) {
+        const a = (i * Math.PI) / 3;
+        const cos = Math.cos(a), sin = Math.sin(a);
+        const mx = cos * r * 0.68, my = sin * r * 0.68;
+        ctx.moveTo(0, 0);
+        ctx.lineTo(mx, my);
+        ctx.lineTo(mx + Math.cos(a + 0.45) * r * 0.35, my + Math.sin(a + 0.45) * r * 0.35);
+        ctx.moveTo(mx, my);
+        ctx.lineTo(mx + Math.cos(a - 0.45) * r * 0.35, my + Math.sin(a - 0.45) * r * 0.35);
+      }
+      break;
+    }
+    case 6: {
+      ctx.arc(0, 0, r * 0.28, 0, Math.PI * 2);
+      for (let i = 0; i < 6; i++) {
+        const a = (i * Math.PI) / 3;
+        ctx.moveTo(Math.cos(a) * r * 0.28, Math.sin(a) * r * 0.28);
+        ctx.lineTo(Math.cos(a) * r, Math.sin(a) * r);
+        const bx = Math.cos(a) * r * 0.68, by = Math.sin(a) * r * 0.68;
+        ctx.moveTo(bx, by);
+        ctx.lineTo(bx + Math.cos(a + 0.65) * r * 0.26, by + Math.sin(a + 0.65) * r * 0.26);
+        ctx.moveTo(bx, by);
+        ctx.lineTo(bx + Math.cos(a - 0.65) * r * 0.26, by + Math.sin(a - 0.65) * r * 0.26);
+      }
+      break;
+    }
+    default: {
+      for (let i = 0; i < 6; i++) {
+        const a = (i * Math.PI) / 3;
+        const aNext = ((i + 1) * Math.PI) / 3;
+        ctx.moveTo(0, 0);
+        ctx.lineTo(Math.cos(a) * r, Math.sin(a) * r);
+        ctx.moveTo(Math.cos(a) * r * 0.38, Math.sin(a) * r * 0.38);
+        ctx.lineTo(Math.cos(aNext) * r * 0.38, Math.sin(aNext) * r * 0.38);
+        ctx.moveTo(Math.cos(a) * r * 0.72, Math.sin(a) * r * 0.72);
+        ctx.lineTo(Math.cos(aNext) * r * 0.72, Math.sin(aNext) * r * 0.72);
+      }
+      break;
+    }
+  }
+  ctx.stroke();
+}
+
+function createSnowflake(w, h, startRandomY) {
+  const maxDepth = h * (0.50 + Math.random() * 0.14);
+  return {
+    x: Math.random() * w,
+    y: startRandomY ? Math.random() * maxDepth : -12 - Math.random() * 60,
+    r: 4.5 + Math.random() * 4.2,
+    speedY: 0.35 + Math.random() * 0.55,
+    swayAmp: 0.25 + Math.random() * 0.45,
+    swayFreq: 0.008 + Math.random() * 0.012,
+    phase: Math.random() * Math.PI * 2,
+    rot: Math.random() * Math.PI * 2,
+    rotSpeed: (Math.random() - 0.5) * 0.014,
+    pattern: Math.floor(Math.random() * 8),
+    baseAlpha: 0.55 + Math.random() * 0.35,
+    maxDepth: maxDepth
+  };
+}
+
+function startSnow() {
+  const canvas = document.getElementById('snow_canvas');
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+
+  function resizeCanvas() {
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+  }
+  resizeCanvas();
+  window.removeEventListener('resize', resizeCanvas);
+  window.addEventListener('resize', resizeCanvas);
+
+  const count = Math.min(48, Math.max(28, Math.floor(window.innerWidth / 36)));
+  if (snowflakes.length === 0) {
+    for (let i = 0; i < count; i++) {
+      snowflakes.push(createSnowflake(canvas.width, canvas.height, true));
+    }
+  }
+
+  if (snowAnimId) cancelAnimationFrame(snowAnimId);
+
+  function animate() {
+    if (!snowEnabled) return;
+    const w = canvas.width;
+    const h = canvas.height;
+    ctx.clearRect(0, 0, w, h);
+
+    const isDark = document.body.classList.contains('dark-theme');
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+
+    for (let i = 0; i < snowflakes.length; i++) {
+      const f = snowflakes[i];
+      f.y += f.speedY;
+      f.phase += f.swayFreq;
+      f.x += Math.sin(f.phase) * f.swayAmp;
+      f.rot += f.rotSpeed;
+
+      const progress = f.y / f.maxDepth;
+      let fade = 1;
+      if (f.y < 25) {
+        fade = Math.max(0, (f.y + 15) / 40);
+      } else if (progress > 0.58) {
+        fade = Math.max(0, 1 - (progress - 0.58) / 0.42);
+      }
+
+      if (progress >= 1 || f.x < -20 || f.x > w + 20) {
+        snowflakes[i] = createSnowflake(w, h, false);
+        continue;
+      }
+
+      const alpha = f.baseAlpha * fade;
+      if (alpha <= 0.01) continue;
+
+      ctx.save();
+      ctx.translate(f.x, f.y);
+      ctx.rotate(f.rot);
+      ctx.lineWidth = f.r > 7 ? 1.2 : 1.0;
+      ctx.strokeStyle = isDark
+        ? `rgba(241, 245, 249, ${alpha.toFixed(3)})`
+        : `rgba(96, 165, 250, ${(alpha * 0.85).toFixed(3)})`;
+      drawSnowflakePattern(ctx, f.pattern, f.r);
+      ctx.restore();
+    }
+
+    snowAnimId = requestAnimationFrame(animate);
+  }
+
+  animate();
+}
+
+/* РАСЦЕНКИ РЕГИОНОВ ДОСТАВКИ (из config/prices_bitovki.js) */
+const DELIVERY_RATES = PRICES_CFG.deliveryRates;
+
+/* СЛОВАРИ ДЛЯ ОТДЕЛКИ (ОТОБРАЖЕНИЕ) */
+const OUTER_NAMES = {
+  prof: { name: 'Профлист снаружи', isProf: true },
+  vagC: { name: 'Вагонка С снаружи', isWood: true },
+  vagB: { name: 'Вагонка В снаружи', isWood: true },
+  imit: { name: 'Имитация бруса класс С снаружи', isWood: true }
+};
+
+const INNER_OPTIONS_TEMPLATES = [
+  { id: 'in_org', name: 'Оргалит (ДВП)', priceProp: 'org_in' },
+  { id: 'in_osb', name: 'ОСБ внутри стены и потолок', priceProp: 'osb_in' },
+  { id: 'in_vagC', name: 'Вагонка С внутри', priceProp: 'vagC_in' },
+  { id: 'in_vagB', name: 'Вагонка В внутри', priceProp: 'vagB_in' },
+  { id: 'in_imit', name: 'Имитация бруса класс С внутри', priceProp: 'imit_in' },
+  { id: 'in_mdf', name: 'МДВ или ПВХ панели внутри', priceProp: 'mdf_in' },
+  { id: 'in_none', name: 'Без отделки и утепления', priceProp: 'none_in' }
+];
+
+/* БАЗА ТОВАРОВ И ЦЕН (из config/prices_bitovki.js) */
+const PRODUCTS_DATA = PRICES_CFG.products;
+
+/* ЦВЕТА */
+const PROF_COLORS = ['Оцинкованный', 'Графит', 'Светло-серый', 'Коричневый', 'Зеленый', 'Бежевый', 'Синий', 'Свой вариант'];
+const THREE_COLORS = ['Желтый', 'Коричневый', 'Бесцветный'];
+
+/* 17 ПЛАНИРОВОК */
+const PLANS = [
+  { id: 'plan_0', name: 'Без планировки', num: 'НЕТ', svg: '<rect x="25" y="15" width="150" height="60" fill="#fff" stroke="#94a3b8" stroke-width="2.5"/><text x="100" y="42" text-anchor="middle" font-size="10" fill="#94a3b8">НЕТ</text><text x="100" y="56" text-anchor="middle" font-size="11" font-weight="600" fill="#64748b">Без планировки</text>' },
+  { id: 'plan_1', name: 'Планировка №1', num: '1', svg: '<rect x="25" y="15" width="150" height="60" fill="#fff" stroke="#000" stroke-width="3"/><line x1="55" y1="75" x2="77" y2="75" stroke="#dc2626" stroke-width="4"/><line x1="150" y1="75" x2="168" y2="75" stroke="#fff" stroke-width="3.5"/><line x1="168" y1="75" x2="168" y2="93" stroke="#000" stroke-width="1.2"/><path d="M150 75 A18 18 0 0 0 168 93" fill="none" stroke="#000" stroke-width="1.2"/><text x="158" y="65" text-anchor="middle" font-size="22" font-weight="600" fill="#000">1</text>' },
+  { id: 'plan_2', name: 'Планировка №2', num: '2', svg: '<rect x="25" y="15" width="150" height="60" fill="#fff" stroke="#000" stroke-width="3"/><line x1="122" y1="75" x2="144" y2="75" stroke="#dc2626" stroke-width="4"/><line x1="32" y1="75" x2="50" y2="75" stroke="#fff" stroke-width="3.5"/><line x1="32" y1="75" x2="32" y2="93" stroke="#000" stroke-width="1.2"/><path d="M50 75 A18 18 0 0 1 32 93" fill="none" stroke="#000" stroke-width="1.2"/><text x="158" y="65" text-anchor="middle" font-size="22" font-weight="600" fill="#000">2</text>' },
+  { id: 'plan_3', name: 'Планировка №3', num: '3', svg: '<rect x="25" y="15" width="150" height="60" fill="#fff" stroke="#000" stroke-width="3"/><line x1="89" y1="75" x2="111" y2="75" stroke="#dc2626" stroke-width="4"/><line x1="25" y1="52" x2="25" y2="70" stroke="#fff" stroke-width="3.5"/><line x1="25" y1="70" x2="7" y2="70" stroke="#000" stroke-width="1.2"/><path d="M25 52 A18 18 0 0 0 7 70" fill="none" stroke="#000" stroke-width="1.2"/><text x="158" y="65" text-anchor="middle" font-size="22" font-weight="600" fill="#000">3</text>' },
+  { id: 'plan_4', name: 'Планировка №4', num: '4', svg: '<rect x="25" y="15" width="150" height="60" fill="#fff" stroke="#000" stroke-width="3"/><line x1="89" y1="75" x2="111" y2="75" stroke="#dc2626" stroke-width="4"/><line x1="25" y1="35" x2="25" y2="53" stroke="#fff" stroke-width="3.5"/><line x1="25" y1="53" x2="7" y2="53" stroke="#000" stroke-width="1.2"/><path d="M25 35 A18 18 0 0 0 7 53" fill="none" stroke="#000" stroke-width="1.2"/><text x="158" y="65" text-anchor="middle" font-size="22" font-weight="600" fill="#000">4</text>' },
+  { id: 'plan_5', name: 'Планировка №5', num: '5', svg: '<rect x="25" y="15" width="150" height="60" fill="#fff" stroke="#000" stroke-width="3"/><line x1="89" y1="15" x2="111" y2="15" stroke="#dc2626" stroke-width="4"/><line x1="25" y1="52" x2="25" y2="70" stroke="#fff" stroke-width="3.5"/><line x1="25" y1="70" x2="7" y2="70" stroke="#000" stroke-width="1.2"/><path d="M25 52 A18 18 0 0 0 7 70" fill="none" stroke="#000" stroke-width="1.2"/><text x="158" y="65" text-anchor="middle" font-size="22" font-weight="600" fill="#000">5</text>' },
+  { id: 'plan_6', name: 'Планировка №6', num: '6', svg: '<rect x="25" y="15" width="150" height="60" fill="#fff" stroke="#000" stroke-width="3"/><line x1="175" y1="34" x2="175" y2="56" stroke="#dc2626" stroke-width="4"/><line x1="25" y1="35" x2="25" y2="53" stroke="#fff" stroke-width="3.5"/><line x1="25" y1="53" x2="7" y2="53" stroke="#000" stroke-width="1.2"/><path d="M25 35 A18 18 0 0 0 7 53" fill="none" stroke="#000" stroke-width="1.2"/><text x="158" y="65" text-anchor="middle" font-size="22" font-weight="600" fill="#000">6</text>' },
+  { id: 'plan_7', name: 'Планировка №7', num: '7', svg: '<rect x="25" y="15" width="150" height="60" fill="#fff" stroke="#000" stroke-width="3"/><line x1="25" y1="22" x2="25" y2="44" stroke="#dc2626" stroke-width="4"/><line x1="25" y1="52" x2="25" y2="70" stroke="#fff" stroke-width="3.5"/><line x1="25" y1="70" x2="7" y2="70" stroke="#000" stroke-width="1.2"/><path d="M25 52 A18 18 0 0 0 7 70" fill="none" stroke="#000" stroke-width="1.2"/><text x="158" y="65" text-anchor="middle" font-size="22" font-weight="600" fill="#000">7</text>' },
+  { id: 'plan_8', name: 'Планировка №8', num: '8', svg: '<rect x="25" y="15" width="150" height="60" fill="#fff" stroke="#000" stroke-width="3"/><line x1="132" y1="75" x2="154" y2="75" stroke="#dc2626" stroke-width="4"/><line x1="95" y1="75" x2="113" y2="75" stroke="#fff" stroke-width="3.5"/><line x1="113" y1="75" x2="113" y2="93" stroke="#000" stroke-width="1.2"/><path d="M95 75 A18 18 0 0 0 113 93" fill="none" stroke="#000" stroke-width="1.2"/><text x="158" y="65" text-anchor="middle" font-size="22" font-weight="600" fill="#000">8</text>' },
+  { id: 'plan_9', name: 'Планировка №9', num: '9', svg: '<rect x="25" y="15" width="150" height="60" fill="#fff" stroke="#000" stroke-width="3"/><line x1="48" y1="75" x2="70" y2="75" stroke="#dc2626" stroke-width="4"/><line x1="95" y1="75" x2="113" y2="75" stroke="#fff" stroke-width="3.5"/><line x1="113" y1="75" x2="113" y2="93" stroke="#000" stroke-width="1.2"/><path d="M95 75 A18 18 0 0 0 113 93" fill="none" stroke="#000" stroke-width="1.2"/><text x="158" y="65" text-anchor="middle" font-size="22" font-weight="600" fill="#000">9</text>' },
+  { id: 'plan_10', name: 'Планировка №10', num: '10', svg: '<rect x="25" y="15" width="150" height="60" fill="#fff" stroke="#000" stroke-width="3"/><line x1="25" y1="34" x2="25" y2="56" stroke="#dc2626" stroke-width="4"/><line x1="133" y1="75" x2="151" y2="75" stroke="#fff" stroke-width="3.5"/><line x1="151" y1="75" x2="151" y2="93" stroke="#000" stroke-width="1.2"/><path d="M133 75 A18 18 0 0 0 151 93" fill="none" stroke="#000" stroke-width="1.2"/><text x="155" y="65" text-anchor="middle" font-size="21" font-weight="600" fill="#000">10</text>' },
+  { id: 'plan_11', name: 'Планировка №11', num: '11', svg: '<rect x="25" y="15" width="150" height="60" fill="#fff" stroke="#000" stroke-width="3"/><line x1="175" y1="34" x2="175" y2="56" stroke="#dc2626" stroke-width="4"/><line x1="25" y1="22" x2="25" y2="68" stroke="#fff" stroke-width="3.5"/><line x1="25" y1="22" x2="7" y2="22" stroke="#000" stroke-width="1.2"/><path d="M7 22 A18 18 0 0 0 25 40" fill="none" stroke="#000" stroke-width="1.2"/><line x1="25" y1="68" x2="7" y2="68" stroke="#000" stroke-width="1.2"/><path d="M7 68 A18 18 0 0 1 25 50" fill="none" stroke="#000" stroke-width="1.2"/><text x="155" y="65" text-anchor="middle" font-size="21" font-weight="600" fill="#000">11</text>' },
+  { id: 'plan_12', name: 'Планировка №12', num: '12', svg: '<rect x="25" y="15" width="150" height="60" fill="#fff" stroke="#000" stroke-width="3"/><line x1="48" y1="75" x2="70" y2="75" stroke="#dc2626" stroke-width="4"/><line x1="130" y1="75" x2="152" y2="75" stroke="#dc2626" stroke-width="4"/><line x1="95" y1="75" x2="113" y2="75" stroke="#fff" stroke-width="3.5"/><line x1="113" y1="75" x2="113" y2="93" stroke="#000" stroke-width="1.2"/><path d="M95 75 A18 18 0 0 0 113 93" fill="none" stroke="#000" stroke-width="1.2"/><text x="155" y="65" text-anchor="middle" font-size="21" font-weight="600" fill="#000">12</text>' },
+  { id: 'plan_13', name: 'Планировка №13', num: '13', svg: '<rect x="25" y="15" width="150" height="60" fill="#fff" stroke="#000" stroke-width="3"/><line x1="80" y1="15" x2="80" y2="75" stroke="#000" stroke-width="2.5"/><line x1="118" y1="15" x2="118" y2="75" stroke="#000" stroke-width="2.5"/><line x1="48" y1="75" x2="70" y2="75" stroke="#dc2626" stroke-width="4"/><line x1="125" y1="75" x2="147" y2="75" stroke="#dc2626" stroke-width="4"/><line x1="91" y1="75" x2="109" y2="75" stroke="#fff" stroke-width="3.5"/><line x1="109" y1="75" x2="109" y2="93" stroke="#000" stroke-width="1.2"/><path d="M91 75 A18 18 0 0 0 109 93" fill="none" stroke="#000" stroke-width="1.2"/><line x1="80" y1="48" x2="80" y2="66" stroke="#fff" stroke-width="3"/><line x1="80" y1="66" x2="62" y2="66" stroke="#000" stroke-width="1.2"/><path d="M80 48 A18 18 0 0 0 62 66" fill="none" stroke="#000" stroke-width="1.2"/><line x1="118" y1="48" x2="118" y2="66" stroke="#fff" stroke-width="3"/><line x1="118" y1="66" x2="136" y2="66" stroke="#000" stroke-width="1.2"/><path d="M118 48 A18 18 0 0 1 136 66" fill="none" stroke="#000" stroke-width="1.2"/><text x="158" y="65" text-anchor="middle" font-size="21" font-weight="600" fill="#000">13</text>' },
+  { id: 'plan_14', name: 'Планировка №14', num: '14', svg: '<rect x="25" y="15" width="150" height="60" fill="#fff" stroke="#000" stroke-width="3"/><line x1="80" y1="15" x2="80" y2="75" stroke="#000" stroke-width="2.5"/><line x1="48" y1="75" x2="70" y2="75" stroke="#dc2626" stroke-width="4"/><line x1="128" y1="75" x2="150" y2="75" stroke="#dc2626" stroke-width="4"/><line x1="94" y1="75" x2="112" y2="75" stroke="#fff" stroke-width="3.5"/><line x1="112" y1="75" x2="112" y2="93" stroke="#000" stroke-width="1.2"/><path d="M94 75 A18 18 0 0 0 112 93" fill="none" stroke="#000" stroke-width="1.2"/><line x1="80" y1="48" x2="80" y2="66" stroke="#fff" stroke-width="3"/><line x1="80" y1="66" x2="62" y2="66" stroke="#000" stroke-width="1.2"/><path d="M80 48 A18 18 0 0 0 62 66" fill="none" stroke="#000" stroke-width="1.2"/><text x="158" y="65" text-anchor="middle" font-size="21" font-weight="600" fill="#000">14</text>' },
+  { id: 'plan_15', name: 'Планировка №15', num: '15', svg: '<rect x="25" y="15" width="150" height="60" fill="#fff" stroke="#000" stroke-width="3"/><line x1="118" y1="15" x2="118" y2="75" stroke="#000" stroke-width="2.5"/><line x1="48" y1="75" x2="70" y2="75" stroke="#dc2626" stroke-width="4"/><line x1="125" y1="75" x2="147" y2="75" stroke="#dc2626" stroke-width="4"/><line x1="94" y1="75" x2="112" y2="75" stroke="#fff" stroke-width="3.5"/><line x1="112" y1="75" x2="112" y2="93" stroke="#000" stroke-width="1.2"/><path d="M94 75 A18 18 0 0 0 112 93" fill="none" stroke="#000" stroke-width="1.2"/><line x1="118" y1="48" x2="118" y2="66" stroke="#fff" stroke-width="3"/><line x1="118" y1="66" x2="136" y2="66" stroke="#000" stroke-width="1.2"/><path d="M118 48 A18 18 0 0 1 136 66" fill="none" stroke="#000" stroke-width="1.2"/><text x="158" y="65" text-anchor="middle" font-size="21" font-weight="600" fill="#000">15</text>' },
+  { id: 'plan_16', name: 'Планировка №16', num: '16', svg: '<rect x="25" y="15" width="150" height="60" fill="#fff" stroke="#000" stroke-width="3"/><line x1="58" y1="15" x2="58" y2="75" stroke="#000" stroke-width="2.5"/><line x1="122" y1="75" x2="144" y2="75" stroke="#dc2626" stroke-width="4"/><line x1="32" y1="75" x2="50" y2="75" stroke="#fff" stroke-width="3.5"/><line x1="32" y1="75" x2="32" y2="93" stroke="#000" stroke-width="1.2"/><path d="M50 75 A18 18 0 0 1 32 93" fill="none" stroke="#000" stroke-width="1.2"/><line x1="58" y1="48" x2="58" y2="66" stroke="#fff" stroke-width="3"/><line x1="58" y1="66" x2="76" y2="66" stroke="#000" stroke-width="1.2"/><path d="M58 48 A18 18 0 0 1 76 66" fill="none" stroke="#000" stroke-width="1.2"/><text x="155" y="65" text-anchor="middle" font-size="21" font-weight="600" fill="#000">16</text>' }
+];
+
+/* ВСЕ ДОПОЛНИТЕЛЬНЫЕ ОПЦИИ (из config/prices_bitovki.js) */
+const EXTRA_CATEGORIES = PRICES_CFG.extraCategories;
+
+/* ПЛОСКИЙ СПИСОК ВСЕХ ДОПОВ */
+const ALL_EXTRAS = [];
+EXTRA_CATEGORIES.forEach(cat => cat.items.forEach(it => ALL_EXTRAS.push(it)));
+
+/* СОСТОЯНИЕ */
+function getDefaultState() {
+  return {
+    selectedSize: 'wood_3',
+    isRaspashonka: false,
+    selectedPlan: 'plan_0',
+    showAllPlans: false,
+    frameType: 'frame_50',
+    innerChoice: 'in_org',
+    outerChoice: 'prof',
+    insulation: 'ins50',
+    baseQty: 1,
+    innerQty: 1,
+    insQty: 1,
+    frameQty: 1,
+    profColor: 'Оцинкованный',
+    cornersColor: 'Коричневый',
+    antisepticColor: 'Коричневый',
+    customPrices: {},
+    extrasChecked: {},
+    extrasQty: {},
+    customNames: {},
+    deliveryIncluded: true,
+    deliveryRegion: 'ramenskoe',
+    deliveryKm: 0,
+    deliveryCount: 1,
+    deliveryPrice: DELIVERY_RATES.ramenskoe.minPrice,
+    taxMode: null,
+    currentModalType: 'prod',
+    depositVal: PRICES_CONST.defaultDeposit,
+    modalDate: ''
+  };
+}
+
+let state = getDefaultState();
+let isRestoring = false;
+
+/* СОХРАНЕНИЕ И ЗАГРУЗКА СОСТОЯНИЯ В LOCALSTORAGE */
+function saveState() {
+  if (isRestoring) return;
+  try {
+    const collapsedSections = Array.from(document.querySelectorAll('.section-wrap.collapsed')).map(el => el.id);
+    const payload = {
+      state: {
+        ...state,
+        isRaspashonka: !!(document.getElementById('is_raspashonka') && document.getElementById('is_raspashonka').checked),
+        deliveryIncluded: !!(document.getElementById('delivery_included') && document.getElementById('delivery_included').checked)
+      },
+      fields: {
+        client_name: document.getElementById('client_name').value,
+        client_phone: document.getElementById('client_phone').value,
+        client_order: document.getElementById('client_order').value,
+        client_addr: document.getElementById('client_addr').value,
+        kp_note: document.getElementById('kp_note').value
+      },
+      hidePrices: document.body.classList.contains('hide-prices'),
+      collapsedSections: collapsedSections
+    };
+    localStorage.setItem(STATE_STORAGE_KEY, JSON.stringify(payload));
+  } catch (e) {
+    console.warn('Ошибка сохранения состояния:', e);
+  }
+}
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STATE_STORAGE_KEY);
+    if (!raw) return false;
+    const saved = JSON.parse(raw);
+    if (!saved || !saved.state) return false;
+
+    isRestoring = true;
+    const defaults = getDefaultState();
+    state = {
+      ...defaults,
+      ...saved.state,
+      customPrices: saved.state.customPrices || {},
+      extrasChecked: saved.state.extrasChecked || {},
+      extrasQty: saved.state.extrasQty || {},
+      customNames: saved.state.customNames || {}
+    };
+
+    if (!PRODUCTS_DATA[state.selectedSize]) {
+      state.selectedSize = 'wood_3';
+    }
+
+    document.getElementById('size_select').value = state.selectedSize;
+    document.getElementById('is_raspashonka').checked = !!state.isRaspashonka;
+
+    if (saved.fields) {
+      document.getElementById('client_name').value = saved.fields.client_name || '';
+      document.getElementById('client_phone').value = saved.fields.client_phone || '';
+      document.getElementById('client_order').value = saved.fields.client_order || '';
+      document.getElementById('client_addr').value = saved.fields.client_addr || '';
+      document.getElementById('kp_note').value = saved.fields.kp_note || '';
+    }
+
+    document.getElementById('delivery_included').checked = state.deliveryIncluded !== false;
+    document.getElementById('delivery_region').value = DELIVERY_RATES[state.deliveryRegion] ? state.deliveryRegion : 'ramenskoe';
+    document.getElementById('delivery_km').value = state.deliveryKm !== undefined ? state.deliveryKm : 0;
+    document.getElementById('delivery_count').value = state.deliveryCount !== undefined ? state.deliveryCount : 1;
+    document.getElementById('delivery_price').value = state.deliveryPrice !== undefined ? state.deliveryPrice : 16000;
+
+    document.getElementById('tax_13').checked = state.taxMode === '13';
+    document.getElementById('tax_22').checked = state.taxMode === '22';
+
+    document.body.classList.toggle('hide-prices', !!saved.hidePrices);
+
+    if (Array.isArray(saved.collapsedSections)) {
+      document.querySelectorAll('.section-wrap').forEach(el => {
+        el.classList.toggle('collapsed', saved.collapsedSections.includes(el.id));
+      });
+    }
+
+    isRestoring = false;
+    return true;
+  } catch (e) {
+    isRestoring = false;
+    console.warn('Ошибка восстановления состояния:', e);
+    return false;
+  }
+}
+
+/* Функция для получения сегодняшней даты (для КП и Заявок) */
+function getTodayString() {
+  const d = new Date();
+  const months = ['января','февраля','марта','апреля','мая','июня','июля','августа','сентября','октября','ноября','декабря'];
+  return `${d.getDate()} ${months[d.getMonth()]} ${d.getFullYear()} г.`;
+}
+
+/* Внутренний размер с учётом утепления 100 мм (-0,1 м по каждой стороне) */
+function getEffectiveInnerDim(prod) {
+  if (state.insulation === 'ins100' && state.innerChoice !== 'in_none') {
+    return prod.innerDim.replace(/(\d+(?:,\d+)?)/g, (match) => {
+      const decimals = match.includes(',') ? match.split(',')[1].length : 1;
+      const val = parseFloat(match.replace(',', '.')) - 0.1;
+      return val.toFixed(decimals).replace('.', ',');
+    });
+  }
+  return prod.innerDim;
+}
+
+/* Вспомогательный расчет стоимости утепления 100 мм */
+function getDefaultIns100Price(prod) {
+  if (prod.insulationPrices && prod.insulationPrices.ins100 !== undefined) {
+    return prod.insulationPrices.ins100;
+  }
+  const getP = (key, defaultP) => (state.customPrices[key] !== undefined ? state.customPrices[key] : defaultP);
+  const baseOutPrice = getP('out_' + state.outerChoice, prod.outerPrices[state.outerChoice]);
+  return Math.round(baseOutPrice * PRICES_CONST.ins100FallbackRatio);
+}
+
+/* Форматирование разницы/цены для правой колонки КП */
+function formatPriceDiff(val) {
+  if (val > 0) return `+${val.toLocaleString('ru-RU')} руб.`;
+  if (val < 0) return `${val.toLocaleString('ru-RU')} руб.`;
+  return '0 руб.';
+}
+
+/* Расчёт стоимости сборки на участке с учётом исключённых позиций */
+function calcAssemblyPrice(assemblyEligibleBase, isBk, asmQty) {
+  const rate = isBk ? PRICES_CONST.assemblyRateBk : PRICES_CONST.assemblyRateWood;
+  return Math.round(assemblyEligibleBase * rate) * asmQty;
+}
+
+function init() {
+  const savedTheme = localStorage.getItem('ads_dark_theme') === '1';
+  applyTheme(savedTheme);
+  const savedSnow = localStorage.getItem('ads_snow_enabled');
+  applySnowState(savedSnow === null ? true : savedSnow === '1');
+
+  const hasSaved = loadState();
+  if (!state.modalDate) state.modalDate = getTodayString();
+
+  renderPlans();
+  renderDynamicOptions();
+  if (!hasSaved) {
+    onDeliveryParamsChanged();
+  } else {
+    updateKP();
+  }
+}
+
+function getExtraPrice(id, defaultPrice) {
+  const map = PRICES_CFG.extraPricesBySize[id];
+  if (map) {
+    if (map[state.selectedSize] !== undefined) return map[state.selectedSize];
+    for (const suffix of ['_7', '_6', '_5', '_4', '_3']) {
+      if (state.selectedSize.includes(suffix) && map[suffix] !== undefined) {
+        return map[suffix];
+      }
+    }
+    return map.fallback !== undefined ? map.fallback : defaultPrice;
+  }
+  if (id === 'assembly_site') {
+    return -1;
+  }
+  return defaultPrice;
+}
+
+function toggleSection(secId) {
+  const el = document.getElementById(secId);
+  if (el) {
+    el.classList.toggle('collapsed');
+    saveState();
+  }
+}
+
+function onSizeChanged() {
+  state.selectedSize = document.getElementById('size_select').value;
+  state.customPrices = {};
+  state.frameType = state.insulation === 'rock50' ? 'frame_100' : 'frame_50';
+  state.outerChoice = 'prof';
+  state.innerChoice = 'in_org';
+  
+  const isBk = PRODUCTS_DATA[state.selectedSize].type === 'bk';
+  if (isBk) {
+    delete state.extrasChecked['height_increase'];
+    delete state.extrasQty['height_increase'];
+    ['veranda_pm', 'veranda_pm_podshiv', 'veranda_imit_pm', 'veranda_imit_podshiv'].forEach(k => {
+      delete state.extrasChecked[k];
+      delete state.extrasQty[k];
+    });
+  } else {
+    if (!THREE_COLORS.includes(state.cornersColor)) {
+      state.cornersColor = 'Коричневый';
+    }
+  }
+  renderDynamicOptions();
+  updateKP();
+}
+
+function onRaspashonkaChange(checked) {
+  state.isRaspashonka = checked;
+  if (checked) {
+    state.extrasChecked['win_wood_extra'] = true;
+    state.extrasQty['win_wood_extra'] = Math.max(state.extrasQty['win_wood_extra'] || 1, 1);
+  } else {
+    if (state.extrasChecked['win_wood_extra'] && state.extrasQty['win_wood_extra'] === 1) {
+      delete state.extrasChecked['win_wood_extra'];
+    }
+  }
+  renderDynamicOptions();
+  updateKP();
+}
+
+function renderPlans() {
+  const grid = document.getElementById('plan_grid');
+  grid.innerHTML = '';
+  const plansToShow = state.showAllPlans ? PLANS : PLANS.slice(0, 4);
+  plansToShow.forEach(p => {
+    const card = document.createElement('div');
+    card.className = `plan-card ${state.selectedPlan === p.id ? 'active' : ''}`;
+    card.onclick = () => { state.selectedPlan = p.id; renderPlans(); updateKP(); };
+    card.innerHTML = `<svg viewBox="0 0 200 100">${p.svg}</svg><span>${p.name}</span>`;
+    grid.appendChild(card);
+  });
+  document.getElementById('toggle_plan_btn').textContent = state.showAllPlans ? 'Скрыть варианты' : 'Показать остальные варианты';
+}
+
+function toggleMorePlans() {
+  state.showAllPlans = !state.showAllPlans;
+  renderPlans();
+  saveState();
+}
+
+function changeBaseQty(val) {
+  const q = Math.max(1, parseInt(val) || 1);
+  state.baseQty = q;
+  state.innerQty = q;
+  state.insQty = q;
+  state.frameQty = q;
+  renderDynamicOptions();
+  updateKP();
+}
+
+function changeSectionQty(prop, val) {
+  state[prop] = Math.max(1, parseInt(val) || 1);
+  updateKP();
+}
+
+function onProfColorChange(val) {
+  state.profColor = val;
+  renderDynamicOptions();
+  updateKP();
+}
+
+/* ОПЦИИ ДИНАМИЧЕСКИЕ */
+function renderDynamicOptions() {
+  const prod = PRODUCTS_DATA[state.selectedSize];
+  const isBk = prod.type === 'bk';
+  const getP = (key, defaultP) => (state.customPrices[key] !== undefined ? state.customPrices[key] : defaultP);
+
+  // 3. Внешняя отделка (БАЗОВАЯ ЦЕНА)
+  const outerBox = document.getElementById('outer_finish_options');
+  outerBox.innerHTML = '';
+  Object.keys(prod.outerPrices).forEach(optKey => {
+    const optData = OUTER_NAMES[optKey];
+    const defaultPrice = prod.outerPrices[optKey];
+    const priceVal = getP('out_' + optKey, defaultPrice);
+    const isChecked = state.outerChoice === optKey;
+
+    outerBox.innerHTML += `
+      <div class="option-row">
+        <div class="option-left">
+          <input type="radio" name="outer_radio" id="out_${optKey}" ${isChecked ? 'checked' : ''} onchange="setOuterChoice('${optKey}')">
+          <label for="out_${optKey}">${optData.name}</label>
+        </div>
+        <div class="option-right">
+          <input type="number" min="1" max="50" class="qty-input" value="${state.baseQty}" oninput="changeBaseQty(this.value)">
+          <input type="number" class="price-custom-input hideable-price" value="${priceVal}" oninput="setCustomPrice('out_${optKey}', this.value)">
+          <button class="reset-sub-btn" onclick="resetCustomPrice('out_${optKey}', ${defaultPrice})">сброс</button>
+        </div>
+      </div>
+    `;
+
+    if (isChecked && optData.isProf) {
+      let opts = PROF_COLORS.map(c => `<option value="${c}" ${state.profColor === c ? 'selected' : ''}>${c}</option>`).join('');
+      const isColoredBk = isBk && state.profColor !== 'Оцинкованный';
+      const profColorPrice = getP('bk_prof_color', PRICES_CONST.bkProfColorPrice);
+
+      outerBox.innerHTML += `
+        <div class="color-select-box">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <span>Цвет профлиста ${isColoredBk ? `(+${PRICES_CONST.bkProfColorPrice.toLocaleString('ru-RU')} р./модуль)` : ''}:</span>
+            ${isColoredBk ? `
+              <div style="display:flex; align-items:center; gap:4px;">
+                <input type="number" class="price-custom-input hideable-price" value="${profColorPrice}" oninput="setCustomPrice('bk_prof_color', this.value)" style="width:75px; padding:2px 5px;">
+                <button class="reset-sub-btn" onclick="resetCustomPrice('bk_prof_color', ${PRICES_CONST.bkProfColorPrice})">сброс</button>
+              </div>
+            ` : ''}
+          </div>
+          <select onchange="onProfColorChange(this.value)">${opts}</select>
+        </div>
+      `;
+    }
+
+    if (isChecked && optData.isProf) {
+      if (isBk) {
+        const safeVal = (state.cornersColor || '').replace(/"/g, '&quot;');
+        outerBox.innerHTML += `
+          <div class="color-select-box">
+            <span>Цвет уголков (впишите любой цвет):</span>
+            <input type="text" value="${safeVal}" placeholder="Например: Коричневый / РАЛ 8017" oninput="state.cornersColor=this.value; updateKP();">
+          </div>
+        `;
+      } else {
+        let optsK = THREE_COLORS.map(c => `<option value="${c}" ${state.cornersColor === c ? 'selected' : ''}>${c}</option>`).join('');
+        outerBox.innerHTML += `
+          <div class="color-select-box">
+            <span>Цвет косынок:</span>
+            <select onchange="state.cornersColor=this.value; updateKP();">${optsK}</select>
+          </div>
+        `;
+      }
+    }
+
+    if (isChecked && optData.isWood) {
+      let optsA = THREE_COLORS.map(c => `<option value="${c}" ${state.antisepticColor === c ? 'selected' : ''}>${c}</option>`).join('');
+      outerBox.innerHTML += `
+        <div class="color-select-box">
+          <span>Цвет антисептика (в подарок):</span>
+          <select onchange="state.antisepticColor=this.value; updateKP();">${optsA}</select>
+        </div>
+      `;
+    }
+  });
+
+  // 4. Внутренняя отделка
+  const innerBox = document.getElementById('inner_finish_options');
+  innerBox.innerHTML = '';
+  INNER_OPTIONS_TEMPLATES.forEach(tpl => {
+    let defaultPrice = 0;
+    if (tpl.priceProp !== 0 && prod.innerPricesMap[tpl.priceProp]) {
+      defaultPrice = prod.innerPricesMap[tpl.priceProp];
+    } else if (tpl.id === 'in_none') {
+      defaultPrice = PRICES_CONST.noInnerDiscount;
+    }
+    const priceVal = getP(tpl.id, defaultPrice);
+    const isChecked = state.innerChoice === tpl.id;
+
+    innerBox.innerHTML += `
+      <div class="option-row">
+        <div class="option-left">
+          <input type="radio" name="inner_radio" id="${tpl.id}" ${isChecked ? 'checked' : ''} onchange="setInnerChoice('${tpl.id}')">
+          <label for="${tpl.id}">${tpl.name}</label>
+        </div>
+        <div class="option-right">
+          <input type="number" min="1" max="50" class="qty-input" value="${state.innerQty}" oninput="changeSectionQty('innerQty', this.value)">
+          <input type="number" class="price-custom-input hideable-price" value="${priceVal}" oninput="setCustomPrice('${tpl.id}', this.value)">
+          <button class="reset-sub-btn" onclick="resetCustomPrice('${tpl.id}', ${defaultPrice})">сброс</button>
+        </div>
+      </div>
+    `;
+  });
+
+  // Утепление
+  const calcIns100Price = getDefaultIns100Price(prod);
+  const insBox = document.getElementById('insulation_options');
+  
+  insBox.innerHTML = `
+    <div class="option-row">
+      <div class="option-left">
+        <input type="radio" name="ins_choice" id="ins_50" ${state.insulation === 'ins50' ? 'checked' : ''} onchange="onInsulationChange('ins50')">
+        <label for="ins_50">Утепление 50 мм минеральной ватой (в базе)</label>
+      </div>
+      <div class="option-right">
+        <input type="number" min="1" max="50" class="qty-input" value="${state.insQty}" oninput="changeSectionQty('insQty', this.value)">
+        <span style="font-weight:700; width:80px; text-align:right;">0 р.</span>
+      </div>
+    </div>
+    <div class="option-row">
+      <div class="option-left">
+        <input type="radio" name="ins_choice" id="ins_100" ${state.insulation === 'ins100' ? 'checked' : ''} onchange="onInsulationChange('ins100')">
+        <label for="ins_100">Утепление 100 мм минеральной ватой</label>
+      </div>
+      <div class="option-right">
+        <input type="number" min="1" max="50" class="qty-input" value="${state.insQty}" oninput="changeSectionQty('insQty', this.value)">
+        <input type="number" class="price-custom-input hideable-price" value="${getP('ins100', calcIns100Price)}" oninput="setCustomPrice('ins100', this.value)">
+        <button class="reset-sub-btn" onclick="resetCustomPrice('ins100', ${calcIns100Price})">сброс</button>
+      </div>
+    </div>
+    <div class="option-row">
+      <div class="option-left">
+        <input type="radio" name="ins_choice" id="ins_rock" ${state.insulation === 'rock50' ? 'checked' : ''} onchange="onInsulationChange('rock50')">
+        <label for="ins_rock">Каменная вата (плитами) 50мм пол, стены, потолок <span style="color:#16a34a; font-size:11px;">[авто: каркас 100х50]</span></label>
+      </div>
+      <div class="option-right">
+        <input type="number" min="1" max="50" class="qty-input" value="${state.insQty}" oninput="changeSectionQty('insQty', this.value)">
+        <input type="number" class="price-custom-input hideable-price" value="${getP('rock50', prod.insulationPrices.rock50)}" oninput="setCustomPrice('rock50', this.value)">
+        <button class="reset-sub-btn" onclick="resetCustomPrice('rock50', ${prod.insulationPrices.rock50})">сброс</button>
+      </div>
+    </div>
+  `;
+
+  // 5. Каркас
+  const frameBox = document.getElementById('frame_options');
+  if (isBk) {
+    frameBox.innerHTML = `
+      <div class="option-row">
+        <div class="option-left">
+          <input type="radio" checked disabled>
+          <label>Металлокаркас: швеллер 100х50х3мм, стойки 63х63х3мм</label>
+        </div>
+        <div class="option-right">
+          <input type="number" min="1" max="50" class="qty-input" value="${state.frameQty}" oninput="changeSectionQty('frameQty', this.value)">
+        </div>
+      </div>
+    `;
+  } else {
+    const isIns100 = state.insulation === 'ins100';
+    const isRock50 = state.insulation === 'rock50';
+    const isThickInsulation = isIns100 || isRock50;
+    const isFr100Checked = isThickInsulation || state.frameType === 'frame_100';
+
+    let fr100Note = '';
+    if (isIns100) {
+      fr100Note = '<span style="color:#16a34a; font-size:11px;">[Включено в утепление 100 мм]</span>';
+    } else if (isRock50) {
+      fr100Note = '<span style="color:#16a34a; font-size:11px;">[Автоматически при кам. вате]</span>';
+    }
+
+    const fr100PriceControl = isIns100
+      ? `<span class="hideable-price" style="font-weight:700; width:80px; text-align:right; color:#16a34a;">включено</span>`
+      : `<input type="number" class="price-custom-input hideable-price" value="${getP('frame_100', prod.frameUpgradePrice)}" oninput="setCustomPrice('frame_100', this.value)">
+         <button class="reset-sub-btn" onclick="resetCustomPrice('frame_100', ${prod.frameUpgradePrice})">сброс</button>`;
+
+    frameBox.innerHTML = `
+      <div class="option-row ${isThickInsulation ? 'disabled' : ''}">
+        <div class="option-left">
+          <input type="radio" name="frame_sel" id="fr_50" ${!isFr100Checked ? 'checked' : ''} ${isThickInsulation ? 'disabled' : ''} onchange="state.frameType='frame_50'; updateKP();">
+          <label for="fr_50">Каркас 50х50 из бруса (стандарт)</label>
+        </div>
+        <div class="option-right">
+          <input type="number" min="1" max="50" class="qty-input" value="${state.frameQty}" oninput="changeSectionQty('frameQty', this.value)">
+          <span style="font-weight:700; width:80px; text-align:right;">0 р.</span>
+        </div>
+      </div>
+      <div class="option-row">
+        <div class="option-left">
+          <input type="radio" name="frame_sel" id="fr_100" ${isFr100Checked ? 'checked' : ''} onchange="state.frameType='frame_100'; updateKP();">
+          <label for="fr_100">Замена каркаса с 50х50 на 100х50 ${fr100Note}</label>
+        </div>
+        <div class="option-right">
+          <input type="number" min="1" max="50" class="qty-input" value="${state.frameQty}" oninput="changeSectionQty('frameQty', this.value)">
+          ${fr100PriceControl}
+        </div>
+      </div>
+    `;
+  }
+
+  // 6. Дополнительные опции ПО КАТЕГОРИЯМ
+  const extraBox = document.getElementById('extra_services');
+  extraBox.innerHTML = '';
+  EXTRA_CATEGORIES.forEach(cat => {
+    let catHtml = `<div class="extra-category-title">${cat.catName}</div>`;
+    cat.items.forEach(srv => {
+      const isHeightOpt = srv.id === 'height_increase';
+      const isVerandaBk = isBk && srv.onlyWood;
+      const isDisabled = (isBk && isHeightOpt) || isVerandaBk;
+      const isChecked = !isDisabled && !!state.extrasChecked[srv.id];
+      const qty = state.extrasQty[srv.id] !== undefined ? state.extrasQty[srv.id] : 1;
+      
+      const defaultP = getExtraPrice(srv.id, srv.price);
+      const isDynamicAssembly = defaultP === -1;
+      let inputHtml = '';
+      
+      if (isDynamicAssembly) {
+        let labelDynamic = isBk ? '50% от базы' : '27% от базы';
+        inputHtml = `<input type="text" class="price-custom-input hideable-price" value="${labelDynamic}" disabled style="width:105px;">`;
+      } else {
+        const priceVal = getP(srv.id, defaultP);
+        inputHtml = `<input type="number" class="price-custom-input hideable-price" value="${priceVal}" ${isDisabled ? 'disabled' : ''} oninput="setCustomPrice('${srv.id}', this.value)">`;
+      }
+
+      let labelText = srv.name;
+      if (isDisabled) {
+        if (isHeightOpt) labelText += ` <span style="color:var(--text-muted); font-size:11px;">[Не требуется для БК]</span>`;
+        if (isVerandaBk) labelText += ` <span style="color:var(--text-muted); font-size:11px;">[Недоступно для БК]</span>`;
+      }
+
+      let labelHtml = '';
+      if (srv.isCustom) {
+        const safeCustomName = (state.customNames[srv.id] || '').replace(/"/g, '&quot;');
+        labelHtml = `<input type="text" style="width: 210px; padding: 4px; font-size: 12px; border: 1px solid var(--border-color); border-radius: 3px; background: var(--bg-input); color: var(--text-main);" placeholder="Название позиции" value="${safeCustomName}" oninput="state.customNames['${srv.id}'] = this.value; if(this.value.trim() !== '' && !state.extrasChecked['${srv.id}']) { document.getElementById('chk_srv_${srv.id}').checked = true; toggleExtraCheck('${srv.id}', true); } updateKP();">`;
+      } else {
+        labelHtml = `<label for="chk_srv_${srv.id}">${labelText}</label>`;
+      }
+
+      catHtml += `
+        <div class="option-row ${isDisabled ? 'disabled' : ''}">
+          <div class="option-left">
+            <input type="checkbox" id="chk_srv_${srv.id}" ${isChecked ? 'checked' : ''} ${isDisabled ? 'disabled' : ''} onchange="toggleExtraCheck('${srv.id}', this.checked)">
+            ${labelHtml}
+          </div>
+          <div class="option-right">
+            <input type="number" min="1" max="50" class="qty-input" value="${qty}" ${isDisabled ? 'disabled' : ''} oninput="changeExtraQty('${srv.id}', this.value)">
+            ${inputHtml}
+            <button class="reset-sub-btn" ${isDisabled || isDynamicAssembly ? 'disabled' : ''} onclick="resetExtraOption('${srv.id}', ${defaultP})">сброс</button>
+          </div>
+        </div>
+      `;
+    });
+    extraBox.innerHTML += catHtml;
+  });
+}
+
+function onInsulationChange(mode) {
+  state.insulation = mode;
+  if (mode === 'rock50') {
+    state.frameType = 'frame_100';
+  }
+  renderDynamicOptions();
+  updateKP();
+}
+
+function setInnerChoice(val) {
+  state.innerChoice = val;
+  renderDynamicOptions();
+  updateKP();
+}
+
+function setOuterChoice(id) {
+  state.outerChoice = id;
+  renderDynamicOptions();
+  updateKP();
+}
+
+function setCustomPrice(id, val) {
+  state.customPrices[id] = parseInt(val) || 0;
+  updateKP();
+}
+
+function resetCustomPrice(id, defaultPrice) {
+  delete state.customPrices[id];
+  renderDynamicOptions();
+  updateKP();
+}
+
+function toggleExtraCheck(id, checked) {
+  const isBk = PRODUCTS_DATA[state.selectedSize].type === 'bk';
+  if (checked) {
+    state.extrasChecked[id] = true;
+    if (!state.extrasQty[id]) state.extrasQty[id] = 1;
+
+    const srv = ALL_EXTRAS.find(x => x.id === id);
+    if (srv && srv.autoHeight && !isBk) {
+      state.extrasChecked['height_increase'] = true;
+      if (!state.extrasQty['height_increase']) state.extrasQty['height_increase'] = 1;
+      const chk = document.getElementById('chk_srv_height_increase');
+      if (chk) chk.checked = true;
+    }
+  } else {
+    delete state.extrasChecked[id];
+  }
+  updateKP();
+}
+
+function changeExtraQty(id, val) {
+  const q = parseInt(val) || 1;
+  state.extrasQty[id] = q;
+  if (!state.extrasChecked[id]) {
+    state.extrasChecked[id] = true;
+    const chk = document.getElementById(`chk_srv_${id}`);
+    if (chk) chk.checked = true;
+  }
+  updateKP();
+}
+
+function resetExtraOption(id, defaultPrice) {
+  delete state.extrasChecked[id];
+  delete state.extrasQty[id];
+  delete state.customPrices[id];
+  if (state.customNames[id]) delete state.customNames[id];
+  renderDynamicOptions();
+  updateKP();
+}
+
+/* ДОСТАВКА */
+function onDeliveryParamsChanged() {
+  const regKey = document.getElementById('delivery_region').value;
+  state.deliveryRegion = regKey;
+  const cfg = DELIVERY_RATES[regKey];
+  const km = parseInt(document.getElementById('delivery_km').value) || 0;
+  const count = Math.max(1, parseInt(document.getElementById('delivery_count').value) || 1);
+  state.deliveryKm = km;
+  state.deliveryCount = count;
+
+  let singlePrice = cfg.minPrice;
+  if (km > cfg.baseKm) {
+    singlePrice = cfg.minPrice + (km - cfg.baseKm) * cfg.extraKmPrice;
+  }
+  
+  singlePrice = Math.ceil(singlePrice / PRICES_CONST.deliveryRoundStep) * PRICES_CONST.deliveryRoundStep;
+  const totalDeliveryPrice = singlePrice * count;
+  
+  state.deliveryPrice = totalDeliveryPrice;
+  document.getElementById('delivery_price').value = totalDeliveryPrice;
+  updateKP();
+}
+
+function onCustomDeliveryPrice() {
+  state.deliveryPrice = parseInt(document.getElementById('delivery_price').value) || 0;
+  updateKP();
+}
+
+function toggleTax(mode) {
+  if (mode === '13') {
+    if (document.getElementById('tax_13').checked) {
+      state.taxMode = '13';
+      document.getElementById('tax_22').checked = false;
+    } else state.taxMode = null;
+  } else if (mode === '22') {
+    if (document.getElementById('tax_22').checked) {
+      state.taxMode = '22';
+      document.getElementById('tax_13').checked = false;
+    } else state.taxMode = null;
+  }
+  updateKP();
+}
+
+/* СИНХРОНИЗАЦИЯ МОДАЛКИ С КАЛЬКУЛЯТОРОМ */
+function onModalHeadChange() {
+  document.getElementById('client_name').value = document.getElementById('m_head_name').value;
+  document.getElementById('client_phone').value = document.getElementById('m_head_phone').value;
+  document.getElementById('client_addr').value = document.getElementById('m_head_addr').value;
+  state.depositVal = parseInt(document.getElementById('m_head_deposit').value) || 0;
+  state.modalDate = document.getElementById('m_head_date').value;
+  updateKP();
+  rebuildModalText();
+}
+
+/* ГЛАВНЫЙ РАСЧЕТ И ОТРИСОВКА БЛАНКА КП */
+function updateKP() {
+  const prod = PRODUCTS_DATA[state.selectedSize];
+  const isBk = prod.type === 'bk';
+  const effectiveInnerDim = getEffectiveInnerDim(prod);
+  const tbody = document.getElementById('kp_table_body');
+  tbody.innerHTML = '';
+
+  document.getElementById('kp_out_date').textContent = getTodayString();
+
+  let equipmentTotal = 0;
+  let assemblyEligibleTotal = 0;
+  const getP = (key, defaultP) => (state.customPrices[key] !== undefined ? state.customPrices[key] : defaultP);
+
+  const bQty = state.baseQty || 1;
+  const inQty = state.innerQty || 1;
+  const insQ = state.insQty || 1;
+  const frQty = state.frameQty || 1;
+
+  // 3. Базовая бытовка
+  const baseKey = 'out_' + state.outerChoice;
+  const baseUnitCost = getP(baseKey, prod.outerPrices[state.outerChoice]);
+  const baseCost = baseUnitCost * bQty;
+  equipmentTotal += baseCost;
+  assemblyEligibleTotal += baseCost;
+
+  let bkColorCost = 0;
+  if (isBk && state.outerChoice === 'prof' && state.profColor !== 'Оцинкованный') {
+    bkColorCost = getP('bk_prof_color', PRICES_CONST.bkProfColorPrice) * bQty;
+    equipmentTotal += bkColorCost;
+    assemblyEligibleTotal += bkColorCost;
+  }
+
+  // 4. Отделка внутри
+  const innerTpl = INNER_OPTIONS_TEMPLATES.find(t => t.id === state.innerChoice);
+  let innerCost = 0;
+  if (innerTpl.priceProp !== 0) {
+    innerCost = getP(innerTpl.id, prod.innerPricesMap[innerTpl.priceProp] || 0) * inQty;
+  } else if (innerTpl.id === 'in_none') {
+    innerCost = getP(innerTpl.id, PRICES_CONST.noInnerDiscount) * inQty;
+  }
+  equipmentTotal += innerCost;
+  assemblyEligibleTotal += innerCost;
+
+  // 5. Каркас (при утеплении 100 мм каркас 100х50 уже входит в стоимость утепления)
+  const isIns100 = state.insulation === 'ins100';
+  const hasReinforcedFrame = !isBk && (isIns100 || state.frameType === 'frame_100');
+  let frameCost = 0;
+  let frameDesc = 'Каркас 50х50 из бруса естественной влажности';
+  if (hasReinforcedFrame) {
+    if (!isIns100) {
+      frameCost = getP('frame_100', prod.frameUpgradePrice) * frQty;
+      equipmentTotal += frameCost;
+      assemblyEligibleTotal += frameCost;
+    }
+    frameDesc = 'Каркас 100х50 из бруса (усиленный)';
+  } else if (isBk) {
+    frameDesc = 'Каркас сварной: швеллер 100х50х3мм, стойки - уголок 63х63х3мм';
+  }
+
+  // Утепление
+  let insulCost = 0;
+  let insulDesc = '50 мм минеральной ватой';
+  if (state.insulation === 'ins100') {
+    insulCost = getP('ins100', getDefaultIns100Price(prod)) * insQ;
+    equipmentTotal += insulCost;
+    assemblyEligibleTotal += insulCost;
+    insulDesc = '100 мм минеральной ватой';
+  } else if (state.insulation === 'rock50') {
+    insulCost = getP('rock50', prod.insulationPrices.rock50) * insQ;
+    equipmentTotal += insulCost;
+    assemblyEligibleTotal += insulCost;
+    insulDesc = 'Каменная вата (плитами) 50 мм';
+  }
+  if (state.innerChoice === 'in_none') {
+    insulDesc = 'Без утепления';
+  }
+
+  // Тексты отделки
+  const optData = OUTER_NAMES[state.outerChoice];
+  let outerDesc = optData.name;
+  if (optData.isProf) {
+    outerDesc += ` (Цвет: ${state.profColor}), ${isBk ? 'цвет уголков' : 'цвет косынок'}: ${state.cornersColor || 'не указан'}`;
+  }
+  if (optData.isWood) {
+    outerDesc += ` [Антисептик: ${state.antisepticColor}]`;
+  }
+
+  // БАЗОВАЯ ЛОГИКА ДВЕРЕЙ
+  let baseWoodDoors = bQty;
+  let metalDoors = state.extrasChecked['door_metal_ru'] ? (state.extrasQty['door_metal_ru'] || 1) : 0;
+  let mdfDoors = state.extrasChecked['door_mdf'] ? (state.extrasQty['door_mdf'] || 1) : 0;
+  let replacedDoors = metalDoors + mdfDoors;
+  let remainingWoodDoors = Math.max(0, baseWoodDoors - replacedDoors);
+
+  let doorParts = [];
+  if (remainingWoodDoors > 0) {
+      doorParts.push(`${!isBk ? 'Каркасная деревянная 1,80х80 см' : 'Деревянная 1,90х80 см'} (${remainingWoodDoors} шт.)`);
+  }
+  if (metalDoors > 0) {
+      doorParts.push(`Металлическая заводская Россия (${metalDoors} шт.)`);
+  }
+  if (mdfDoors > 0) {
+      doorParts.push(`Деревянная МДФ (${mdfDoors} шт.)`);
+  }
+  let doorTextHtml = doorParts.join(' / ');
+  if (doorTextHtml === '') doorTextHtml = 'Без двери';
+
+  // Сбор строк для столбика цен в правой таблице КП
+  const tableFeatureRows = [];
+  const addFeatureRow = (label, qtyVal, priceAmount, customPriceLabel) => {
+    const pText = customPriceLabel !== undefined ? customPriceLabel : formatPriceDiff(priceAmount);
+    tableFeatureRows.push({ label, qty: qtyVal, priceText: pText });
+  };
+
+  if (document.getElementById('is_raspashonka') && document.getElementById('is_raspashonka').checked) {
+    addFeatureRow(`Планировка: РАСПАШОНКА`, bQty, 0, 'включено');
+  }
+  if (isBk && state.outerChoice === 'prof' && state.profColor !== 'Оцинкованный') {
+    addFeatureRow(`Цветной профлист (${state.profColor})`, bQty, bkColorCost);
+  }
+  if (hasReinforcedFrame) {
+    addFeatureRow(
+      `Каркас: 100х50 из бруса (усиленный)`,
+      frQty,
+      frameCost,
+      isIns100 ? 'вкл. в утепление' : formatPriceDiff(frameCost)
+    );
+  }
+  if (state.innerChoice !== 'in_org') {
+    addFeatureRow(`Внутренняя отделка: ${innerTpl.name}`, inQty, innerCost);
+  }
+  if (state.insulation === 'ins100' && state.innerChoice !== 'in_none') {
+    addFeatureRow(`Утепление: 100 мм минеральной ватой (пол, стены, потолок)`, insQ, insulCost);
+  } else if (state.insulation === 'rock50' && state.innerChoice !== 'in_none') {
+    addFeatureRow(`Утепление: Каменная вата (плитами) 50 мм (пол, стены, потолок)`, insQ, insulCost);
+  }
+
+  // Расчет окон
+  const hasExtraWoodWin = !!state.extrasChecked['win_wood_extra'];
+  const extraWoodWinQty = hasExtraWoodWin ? (state.extrasQty['win_wood_extra'] || 1) : 0;
+  if (hasExtraWoodWin) {
+    const extraWoodWinCost = getP('win_wood_extra', PRICES_CONST.winWoodExtraDefault) * extraWoodWinQty;
+    equipmentTotal += extraWoodWinCost;
+    if (!ASSEMBLY_EXCLUDED_EXTRAS.has('win_wood_extra')) {
+      assemblyEligibleTotal += extraWoodWinCost;
+    }
+    const totalWoodWins = bQty + extraWoodWinQty;
+    addFeatureRow(`Окно 75х75 см деревянное с двойным остеклением`, totalWoodWins, extraWoodWinCost);
+  }
+
+  // Остальные допы
+  ALL_EXTRAS.forEach(srv => {
+    if (srv.id === 'height_increase' && isBk) return;
+    if (srv.id === 'assembly_site') return;
+    if (srv.id === 'win_wood_extra') return;
+    if (state.extrasChecked[srv.id]) {
+      const q = state.extrasQty[srv.id] || 1;
+      const eName = srv.isCustom ? (state.customNames[srv.id] || 'Своя позиция') : srv.name;
+      const itemCost = getP(srv.id, getExtraPrice(srv.id, srv.price)) * q;
+      equipmentTotal += itemCost;
+      if (!ASSEMBLY_EXCLUDED_EXTRAS.has(srv.id)) {
+        assemblyEligibleTotal += itemCost;
+      }
+      addFeatureRow(eName, q, itemCost);
+    }
+  });
+
+  // Расчет сборки на участке (27% от суммы бытовки без исключённых позиций и доставки)
+  if (state.extrasChecked['assembly_site']) {
+    const asmQty = state.extrasQty['assembly_site'] || 1;
+    const assemblyPrice = calcAssemblyPrice(assemblyEligibleTotal, isBk, asmQty);
+    equipmentTotal += assemblyPrice;
+    addFeatureRow(`Сборка на участке`, asmQty, assemblyPrice);
+  }
+
+  // Текст окон
+  let hasPVC = state.extrasChecked['win_pvc_50'] || state.extrasChecked['win_pvc_90'] || state.extrasChecked['win_pvc_100'];
+  let windowText = "";
+  if (state.extrasChecked['win_none']) {
+      windowText = "Без окон";
+  } else if (hasExtraWoodWin) {
+      windowText = "Вынесены в особенности комплектации";
+  } else if (hasPVC) {
+      windowText = "ПВХ (согласно выбранным допам)";
+  } else {
+      windowText = `75х75 см деревянное с двойным остеклением${!isBk ? ", открывающееся" : ""} (${bQty} шт.)`;
+  }
+
+  const totalBlocksGift = prod.blocksGift * bQty;
+
+  // 1. Основная позиция (базовая стоимость в правом столбце)
+  let mainItemHtml = `
+    <div class="tech-sheet-title">Новая(ый) ${prod.name} ${document.getElementById('is_raspashonka').checked ? '(РАСПАШОНКА)' : ''}</div>
+    <div class="tech-sheet-body">
+      <div><strong>Внутренний размер:</strong> ${effectiveInnerDim}</div>
+      <div><strong>Каркас:</strong> ${frameDesc}</div>
+      <div><strong>Внешняя отделка:</strong> ${outerDesc}</div>
+      <div><strong>Внутренняя отделка:</strong> ${innerTpl.name}</div>
+      <div><strong>Кровля:</strong> ${!isBk ? 'Двускатная, оцинкованный профлист 0,3 мм' : 'Листовая сталь толщиной 0,6 мм (всегда прямая)'}</div>
+      <div><strong>Утепление:</strong> ${insulDesc}</div>
+      <div><strong>Окно:</strong> ${windowText}</div>
+      <div><strong>Пол:</strong> Двойной (доска + ОСБ)</div>
+      <div><strong>Дверь входная:</strong> ${doorTextHtml}</div>
+      <div><strong>Пароизоляция:</strong> Пароизоляция (пол, стены, потолок)</div>
+    </div>
+    <div style="margin-top: 6px;">
+      <strong>В комплекте:</strong><br>
+      • Фундаментные блоки 20х20х40 см (${totalBlocksGift} шт.)<br>
+      • Ступени для входа
+      ${(state.deliveryRegion === 'ovrazhki' || state.deliveryRegion === 'kraskovo') ? '<br>• Электрика в подарок (без подключения): выключатель, розетка, патрон, провод для их соединения' : ''}
+    </div>
+  `;
+
+  const trBase = document.createElement('tr');
+  trBase.innerHTML = `
+    <td>${mainItemHtml}</td>
+    <td style="text-align:center; font-weight:700;">${bQty}</td>
+    <td class="hideable-price" style="text-align:right; font-weight:700; white-space:nowrap;">${baseCost.toLocaleString('ru-RU')} руб.</td>
+  `;
+  tbody.appendChild(trBase);
+
+  // 2. Особенности комплектации и допы — каждая позиция строкой со своей ценой в правом столбце
+  if (tableFeatureRows.length > 0) {
+    const trFeatHead = document.createElement('tr');
+    trFeatHead.className = 'kp-feature-head';
+    trFeatHead.innerHTML = `
+      <td colspan="2">Особенности комплектации и допы:</td>
+      <td class="hideable-price"></td>
+    `;
+    tbody.appendChild(trFeatHead);
+
+    tableFeatureRows.forEach(item => {
+      const trFeat = document.createElement('tr');
+      trFeat.className = 'kp-feature-row';
+      trFeat.innerHTML = `
+        <td><span style="color:red; font-weight:bold;">❗</span> ${item.label}</td>
+        <td style="text-align:center; font-weight:700;">${item.qty}</td>
+        <td class="hideable-price kp-price-col" style="text-align:right; white-space:nowrap;">${item.priceText}</td>
+      `;
+      tbody.appendChild(trFeat);
+    });
+  }
+
+  // 3. Доставка
+  let total = equipmentTotal;
+  if (document.getElementById('delivery_included').checked) {
+    total += state.deliveryPrice;
+    const delCount = state.deliveryCount || 1;
+    const delLabel = delCount > 1
+      ? `Доставка на манипуляторе (${delCount} маш.)`
+      : `Доставка на манипуляторе`;
+    const trDel = document.createElement('tr');
+    trDel.innerHTML = `
+      <td style="font-weight:600;">${delLabel}</td>
+      <td style="text-align:center; font-weight:700;">${delCount}</td>
+      <td class="hideable-price" style="text-align:right; font-weight:700; white-space:nowrap;">${state.deliveryPrice.toLocaleString('ru-RU')} руб.</td>
+    `;
+    tbody.appendChild(trDel);
+  }
+
+  // Налоги
+  const tax13Val = Math.round(total * PRICES_CONST.tax13Multiplier);
+  const tax22Val = Math.round(total * PRICES_CONST.tax22Multiplier);
+  document.getElementById('tax_13_val').textContent = tax13Val.toLocaleString('ru-RU');
+  document.getElementById('tax_22_val').textContent = tax22Val.toLocaleString('ru-RU');
+
+  let finalTotal = total;
+  if (state.taxMode === '13') finalTotal = tax13Val;
+  if (state.taxMode === '22') finalTotal = tax22Val;
+
+  const depositVal = state.depositVal;
+  const balanceToDriver = Math.max(0, finalTotal - depositVal);
+  const trSummary = document.createElement('tr');
+
+  let paymentDetailsHtml = '';
+  if (state.taxMode === '13' || state.taxMode === '22') {
+    const taxLabel = state.taxMode === '13' ? 'Без НДС (+13%)' : 'С НДС (+22%)';
+    paymentDetailsHtml = `
+      <div style="margin-top:6px; font-weight:700; color:var(--primary);">Оплата по безналичному расчету (${taxLabel})</div>
+      <div>Оплата производится по выставленному счету.</div>
+    `;
+  } else {
+    paymentDetailsHtml = `
+      <div style="margin-top:6px;"><strong>Предоплата:</strong> ${depositVal.toLocaleString('ru-RU')} руб.</div>
+      <div>тел. +7 (985) 128-33-85</div>
+      <div>Ольга К. Т-Банк</div>
+      <div style="color:#dc2626; font-weight:700; margin: 4px 0;">Сообщение о назначении платежа указывать не нужно!</div>
+      <div style="font-weight:700;">${balanceToDriver.toLocaleString('ru-RU')} руб. оплата водителю НАЛИЧНЫМИ</div>
+    `;
+  }
+
+  trSummary.innerHTML = `
+    <td colspan="3" class="tech-payment-info">
+      <div><strong>Стоимость бытовки:</strong> ${equipmentTotal.toLocaleString('ru-RU')} руб.</div>
+      ${document.getElementById('delivery_included').checked ? `<div><strong>Стоимость доставки:</strong> ${state.deliveryPrice.toLocaleString('ru-RU')} руб.</div>` : ''}
+      <div><strong>Итого:</strong> ${finalTotal.toLocaleString('ru-RU')} руб.</div>
+      ${paymentDetailsHtml}
+    </td>
+  `;
+  tbody.appendChild(trSummary);
+
+  document.getElementById('kp_out_client').textContent = document.getElementById('client_name').value || '';
+  document.getElementById('kp_out_phone').textContent = document.getElementById('client_phone').value || '';
+  document.getElementById('kp_out_order').textContent = document.getElementById('client_order').value || '';
+  document.getElementById('kp_out_addr').textContent = document.getElementById('client_addr').value || '';
+  document.getElementById('kp_out_size').textContent = prod.name;
+  document.getElementById('kp_out_inner_dim').textContent = effectiveInnerDim;
+
+  const currentPlan = PLANS.find(p => p.id === state.selectedPlan) || PLANS[0];
+  document.getElementById('kp_plan_title').textContent = currentPlan.name;
+  document.getElementById('kp_plan_svg_render').innerHTML = `<svg viewBox="0 0 200 100" style="max-height:130px; width:100%;">${currentPlan.svg}</svg>`;
+
+  const noteVal = document.getElementById('kp_note').value.trim();
+  const noteBox = document.getElementById('kp_note_block');
+  if (noteVal) {
+    noteBox.style.display = 'block';
+    document.getElementById('kp_note_text').textContent = noteVal;
+  } else {
+    noteBox.style.display = 'none';
+  }
+
+  document.getElementById('left_total').textContent = finalTotal.toLocaleString('ru-RU');
+  document.getElementById('kp_total_sum').textContent = `${finalTotal.toLocaleString('ru-RU')} руб.`;
+
+  window.__lastFinalTotal = finalTotal;
+  saveState();
+  if (window.CalcBridge) window.CalcBridge.notifyChange();
+}
+
+function toggleHidePrices() {
+  document.body.classList.toggle('hide-prices');
+  saveState();
+}
+
+function resetCalculator(ask) {
+  if (ask && !confirm('Очистить все данные расчёта?')) return;
+  localStorage.removeItem(STATE_STORAGE_KEY);
+  document.body.classList.remove('hide-prices');
+  document.querySelectorAll('.section-wrap').forEach(el => el.classList.remove('collapsed'));
+
+  document.getElementById('client_name').value = '';
+  document.getElementById('client_phone').value = '';
+  document.getElementById('client_order').value = '';
+  document.getElementById('client_addr').value = '';
+  document.getElementById('kp_note').value = '';
+  
+  const chkRasp = document.getElementById('is_raspashonka');
+  if (chkRasp) chkRasp.checked = false;
+  
+  document.getElementById('delivery_included').checked = true;
+  document.getElementById('delivery_region').value = 'ramenskoe';
+  document.getElementById('delivery_km').value = '0';
+  document.getElementById('delivery_count').value = '1';
+  document.getElementById('delivery_price').value = '16000';
+  document.getElementById('tax_13').checked = false;
+  document.getElementById('tax_22').checked = false;
+
+  state = getDefaultState();
+  state.modalDate = getTodayString();
+
+  document.getElementById('size_select').value = 'wood_3';
+  renderPlans();
+  renderDynamicOptions();
+  onDeliveryParamsChanged();
+  updateKP();
+}
+
+/* ЗАЯВКИ */
+function openOrderModal(type) {
+  state.currentModalType = type;
+  if (state.depositVal === undefined) state.depositVal = 3000;
+  if (!state.modalDate) state.modalDate = getTodayString();
+
+  document.getElementById('m_head_name').value = document.getElementById('client_name').value || '';
+  document.getElementById('m_head_phone').value = document.getElementById('client_phone').value || '';
+  document.getElementById('m_head_addr').value = document.getElementById('client_addr').value || '';
+  document.getElementById('m_head_deposit').value = state.depositVal;
+  document.getElementById('m_head_date').value = state.modalDate;
+
+  rebuildModalText();
+  document.getElementById('order_modal').classList.add('active');
+}
+
+function rebuildModalText() {
+  const type = state.currentModalType;
+  const prod = PRODUCTS_DATA[state.selectedSize];
+  const isBk = prod.type === 'bk';
+  const effectiveInnerDim = getEffectiveInnerDim(prod);
+  const dateVal = document.getElementById('m_head_date').value || getTodayString();
+  const deposit = parseInt(document.getElementById('m_head_deposit').value) || 0;
+  const cName = (document.getElementById('m_head_name').value || '').trim();
+  const cPhone = (document.getElementById('m_head_phone').value || '').trim();
+  const cAddr = (document.getElementById('m_head_addr').value || '').trim();
+
+  const getP = (key, defaultP) => (state.customPrices[key] !== undefined ? state.customPrices[key] : defaultP);
+  
+  const bQty = state.baseQty || 1;
+  const inQty = state.innerQty || 1;
+  const insQ = state.insQty || 1;
+  const frQty = state.frameQty || 1;
+  const isIns100 = state.insulation === 'ins100';
+  const hasReinforcedFrame = !isBk && (isIns100 || state.frameType === 'frame_100');
+
+  let equipmentTotal = getP('out_' + state.outerChoice, prod.outerPrices[state.outerChoice]) * bQty;
+  let assemblyEligibleTotal = equipmentTotal;
+
+  if (isBk && state.outerChoice === 'prof' && state.profColor !== 'Оцинкованный') {
+    const bkCol = getP('bk_prof_color', PRICES_CONST.bkProfColorPrice) * bQty;
+    equipmentTotal += bkCol;
+    assemblyEligibleTotal += bkCol;
+  }
+  if (hasReinforcedFrame && !isIns100) {
+    const frCost = getP('frame_100', prod.frameUpgradePrice) * frQty;
+    equipmentTotal += frCost;
+    assemblyEligibleTotal += frCost;
+  }
+  
+  const innerTpl = INNER_OPTIONS_TEMPLATES.find(t => t.id === state.innerChoice);
+  let innerCost = 0;
+  if (innerTpl.priceProp !== 0) {
+    innerCost = getP(innerTpl.id, prod.innerPricesMap[innerTpl.priceProp] || 0) * inQty;
+  } else if (innerTpl.id === 'in_none') {
+    innerCost = getP(innerTpl.id, PRICES_CONST.noInnerDiscount) * inQty;
+  }
+  equipmentTotal += innerCost;
+  assemblyEligibleTotal += innerCost;
+
+  if (state.insulation === 'ins100') {
+    const ins100Cost = getP('ins100', getDefaultIns100Price(prod)) * insQ;
+    equipmentTotal += ins100Cost;
+    assemblyEligibleTotal += ins100Cost;
+  } else if (state.insulation === 'rock50') {
+    const rockCost = getP('rock50', prod.insulationPrices.rock50) * insQ;
+    equipmentTotal += rockCost;
+    assemblyEligibleTotal += rockCost;
+  }
+
+  ALL_EXTRAS.forEach(srv => {
+    if (srv.id === 'height_increase' && isBk) return;
+    if (srv.id === 'assembly_site') return;
+    if (srv.id === 'win_wood_extra') return;
+    if (state.extrasChecked[srv.id]) {
+      const q = state.extrasQty[srv.id] || 1;
+      const itemCost = getP(srv.id, getExtraPrice(srv.id, srv.price)) * q;
+      equipmentTotal += itemCost;
+      if (!ASSEMBLY_EXCLUDED_EXTRAS.has(srv.id)) {
+        assemblyEligibleTotal += itemCost;
+      }
+    }
+  });
+
+  const hasExtraWoodWin = !!state.extrasChecked['win_wood_extra'];
+  const extraWoodWinQty = hasExtraWoodWin ? (state.extrasQty['win_wood_extra'] || 1) : 0;
+  if (hasExtraWoodWin) {
+    const extraWinCost = getP('win_wood_extra', PRICES_CONST.winWoodExtraDefault) * extraWoodWinQty;
+    equipmentTotal += extraWinCost;
+    if (!ASSEMBLY_EXCLUDED_EXTRAS.has('win_wood_extra')) {
+      assemblyEligibleTotal += extraWinCost;
+    }
+  }
+
+  if (state.extrasChecked['assembly_site']) {
+    const asmQty = state.extrasQty['assembly_site'] || 1;
+    const assemblyPrice = calcAssemblyPrice(assemblyEligibleTotal, isBk, asmQty);
+    equipmentTotal += assemblyPrice;
+  }
+
+  let total = equipmentTotal;
+  let deliveryCost = 0;
+  const delCount = state.deliveryCount || 1;
+  if (document.getElementById('delivery_included').checked) {
+    deliveryCost = state.deliveryPrice;
+    total += deliveryCost;
+  }
+
+  if (state.taxMode === '13') total = Math.round(total * PRICES_CONST.tax13Multiplier);
+  if (state.taxMode === '22') total = Math.round(total * PRICES_CONST.tax22Multiplier);
+  const balance = Math.max(0, total - deposit);
+  
+  const optData = OUTER_NAMES[state.outerChoice];
+  let outerDescText = optData.name;
+  if (optData.isProf) {
+    outerDescText += ` (Цвет: ${state.profColor}), ${isBk ? 'цвет уголков' : 'косынки'}: ${state.cornersColor || 'не указан'}`;
+  }
+  if (optData.isWood) {
+    outerDescText += ` [Антисептик: ${state.antisepticColor}]`;
+  }
+
+  // Двери для заявок
+  let baseWoodDoors = bQty;
+  let metalDoors = state.extrasChecked['door_metal_ru'] ? (state.extrasQty['door_metal_ru'] || 1) : 0;
+  let mdfDoors = state.extrasChecked['door_mdf'] ? (state.extrasQty['door_mdf'] || 1) : 0;
+  let replacedDoors = metalDoors + mdfDoors;
+  let remainingWoodDoors = Math.max(0, baseWoodDoors - replacedDoors);
+
+  let doorParts = [];
+  if (remainingWoodDoors > 0) {
+      doorParts.push(`${!isBk ? '1,80х80 см деревянная каркасная' : 'деревянная 1,90х80 см'} (${remainingWoodDoors} шт.)`);
+  }
+  if (metalDoors > 0) {
+      doorParts.push(`Металлическая заводская Россия (${metalDoors} шт.)`);
+  }
+  if (mdfDoors > 0) {
+      doorParts.push(`Деревянная МДФ (${mdfDoors} шт.)`);
+  }
+  let doorTextPlain = doorParts.join(' / ');
+  if (doorTextPlain === '') doorTextPlain = 'Без двери';
+
+  let hasPVC = state.extrasChecked['win_pvc_50'] || state.extrasChecked['win_pvc_90'] || state.extrasChecked['win_pvc_100'];
+  let windowText = "";
+  if (state.extrasChecked['win_none']) {
+    windowText = "Без окон";
+  } else if (hasExtraWoodWin) {
+    windowText = "Вынесены в особенности комплектации";
+  } else if (hasPVC) {
+    windowText = "ПВХ (согласно выбранным допам)";
+  } else {
+    windowText = `75х75 см деревянное с двойным остеклением (${bQty} шт.)`;
+  }
+
+  let insulText = (state.insulation === 'rock50') ? 'Каменная вата (плитами) 50 мм' : ((state.insulation === 'ins100') ? '100 мм' : '50 мм');
+  if (state.innerChoice === 'in_none') insulText = 'Без утепления';
+
+  const isRasp = document.getElementById('is_raspashonka') && document.getElementById('is_raspashonka').checked;
+
+  // Список особенностей в заявках БЕЗ отдельных ценников
+  let extrasList = [];
+  if (bQty > 1) extrasList.push(`❗ Количество модулей: ${bQty} шт.`);
+  if (isRasp) extrasList.push(`❗ Планировка: РАСПАШОНКА`);
+  if (isBk && state.outerChoice === 'prof' && state.profColor !== 'Оцинкованный') extrasList.push(`❗ Цветной профлист (${state.profColor}) ${bQty > 1 ? `(${bQty} шт.)` : ''}`);
+  if (hasReinforcedFrame) extrasList.push(`❗ Каркас: 100х50 из бруса (усиленный) ${frQty > 1 ? `(${frQty} шт.)` : ''}`);
+  if (state.innerChoice !== 'in_org') extrasList.push(`❗ Внутренняя отделка: ${innerTpl.name} ${inQty > 1 ? `(${inQty} шт.)` : ''}`);
+  if (state.insulation === 'ins100' && state.innerChoice !== 'in_none') extrasList.push(`❗ Утепление: 100 мм минеральной ватой (пол, стены, потолок) ${insQ > 1 ? `(${insQ} шт.)` : ''}`);
+  else if (state.insulation === 'rock50' && state.innerChoice !== 'in_none') extrasList.push(`❗ Утепление: Каменная вата (плитами) 50 мм (пол, стены, потолок) ${insQ > 1 ? `(${insQ} шт.)` : ''}`);
+  if (hasExtraWoodWin) extrasList.push(`❗ Окно 75х75 см деревянное с двойным остеклением (${bQty + extraWoodWinQty} шт.)`);
+  
+  ALL_EXTRAS.forEach(s => {
+    if (s.id === 'height_increase' && isBk) return;
+    if (s.id === 'win_wood_extra') return;
+    if (state.extrasChecked[s.id]) {
+      let eName = s.isCustom ? (state.customNames[s.id] || 'Своя позиция') : s.name;
+      extrasList.push(`❗ ${eName} (${state.extrasQty[s.id] || 1} шт.)`);
+    }
+  });
+
+  const totalBlocksGift = prod.blocksGift * bQty;
+  let text = '';
+
+  if (type === 'prod') {
+    text += `Заявка на ${dateVal}\n`;
+    text += `Тег:\nЛид от:\n`;
+    const regName = DELIVERY_RATES[state.deliveryRegion].name;
+    
+    if (document.getElementById('delivery_included').checked) {
+      text += `Доставка: Производство ${regName}${delCount > 1 ? ` (${delCount} машины)` : ''}\n\n`;
+    } else {
+      text += `Доставка: самовывоз\n\n`;
+    }
+    
+    text += `Новая ${prod.name} ${isRasp ? '(РАСПАШОНКА)' : ''} ${bQty > 1 ? `(${bQty} шт.)` : ''}\n`;
+    text += `Внутренний размер: ${effectiveInnerDim}\n\n`;
+
+    if (!isBk) {
+      text += `Комплектация бытовки:\n`;
+      text += `1. Отделка снаружи: ${outerDescText}\n`;
+      text += `2. Пароизоляция: Пароизоляция (пол, стены, потолок)\n`;
+      text += `3. Каркас: ${hasReinforcedFrame ? '100х50 из бруса (усиленный)' : '50х50 из бруса, естественной влажности'}\n`;
+      text += `4. Утепление: ${insulText} (пол, стены, потолок)\n`;
+      text += `5. Внутренняя отделка: ${innerTpl.name}\n`;
+      text += `6. Пол: Двойной (доска + ОСБ)\n`;
+      text += `7. Крыша: двускатная, оцинкованный профлист 0,3 мм\n`;
+      text += `8. Окна: ${windowText}\n`;
+      text += `9. Дверь входная: ${doorTextPlain}\n\n`;
+    } else {
+      text += `Характеристики стандартного блок-контейнера:\n`;
+      text += `• Каркас сварной: швеллер 100х50х3мм, стойки уголок 63х63х3мм\n`;
+      text += `• Внешняя отделка: ${outerDescText}\n`;
+      text += `• Внутренняя отделка: ${innerTpl.name}\n`;
+      text += `• Пол: Двойной (доска + ОСБ)\n`;
+      text += `• Крыша всегда прямая: листовая сталь толщиной 0,6 мм\n`;
+      text += `• Окно: ${windowText}\n`;
+      text += `• Дверь входная: ${doorTextPlain}\n`;
+      text += `• Утепление: ${insulText}\n`;
+      text += `• Пароизоляция: Пароизоляция (пол, стены, потолок)\n\n`;
+    }
+
+    if (extrasList.length > 0) {
+      text += `Особенности комплектации (допы):\n` + extrasList.join('\n') + `\n\n`;
+    }
+
+    text += `В комплекте:\n• фундаментные блоки 20х20х40 см (${totalBlocksGift} шт.)\n• ступени для входа\n`;
+    if (state.deliveryRegion === 'ovrazhki' || state.deliveryRegion === 'kraskovo') {
+      text += `• электрика в подарок (без подключения): выключатель, розетка, патрон, провод для их соединения\n`;
+    }
+    text += `\n`;
+
+    text += `Стоимость бытовки: ${equipmentTotal.toLocaleString('ru-RU')} руб.\n`;
+    text += `Стоимость доставки${delCount > 1 ? ` (${delCount} маш.)` : ''}: ${deliveryCost.toLocaleString('ru-RU')} руб.\n`;
+    text += `Итого: ${total.toLocaleString('ru-RU')} руб.\n\n`;
+    
+    if (state.taxMode === '13' || state.taxMode === '22') {
+      const taxLabel = state.taxMode === '13' ? 'Без НДС (+13%)' : 'С НДС (+22%)';
+      text += `Оплата: Безналичный расчет по счету (${taxLabel})\n\n`;
+    } else {
+      text += `Предоплата ${deposit.toLocaleString('ru-RU')} руб.\n`;
+      text += `${balance.toLocaleString('ru-RU')} руб. оплата водителю НАЛИЧНЫМИ\n\n`;
+    }
+    
+    text += `Заказчик: ${cName}\n`;
+    text += `Телефон: ${cPhone}\n`;
+    text += `Адрес объекта: ${cAddr}\n\n`;
+    
+    text += `Планировка: подтверждена и прилагается\n`;
+    text += `Заезд: свободный со слов клиента. Фото и видео прилагается\n\n`;
+    text += `Ответственный менеджер:`;
+
+  } else {
+    /* ЗАЯВКА ДЛЯ КЛИЕНТА (без отдельных ценников по позициям) */
+    text += `Заявка на ${dateVal}\n\n`;
+    text += `Новая ${prod.name} ${isRasp ? '(РАСПАШОНКА)' : ''} ${bQty > 1 ? `(${bQty} шт.)` : ''}\n`;
+    text += `Внутренний размер: ${effectiveInnerDim}\n\n`;
+
+    if (!isBk) {
+      text += `Комплектация деревянного каркаса:\n`;
+      text += `1. Отделка снаружи: ${outerDescText}\n`;
+      text += `2. Пароизоляция: Пароизоляция (пол, стены, потолок)\n`;
+      text += `3. Каркас: ${hasReinforcedFrame ? '100х50 из бруса (усиленный)' : '50х50 из бруса, естественной влажности'}\n`;
+      text += `4. Утепление: ${insulText} (пол, стены, потолок)\n`;
+      text += `5. Внутренняя отделка: ${innerTpl.name}\n`;
+      text += `6. Пол: Двойной (доска + ОСБ)\n`;
+      text += `7. Крыша: двускатная, оцинкованный профлист 0,3 мм (односкатная по запросу)\n`;
+      text += `8. Окна: ${windowText}\n`;
+      text += `9. Дверь входная: ${doorTextPlain}\n\n`;
+    } else {
+      text += `Характеристики стандартного блок-контейнера:\n`;
+      text += `• Каркас сварной: швеллер 100х50х3мм, стойки уголок 63х63х3мм\n`;
+      text += `• Внешняя отделка: ${outerDescText}\n`;
+      text += `• Внутренняя отделка: ${innerTpl.name}\n`;
+      text += `• Пол: Двойной (доска + ОСБ)\n`;
+      text += `• Крыша всегда прямая: листовая сталь толщиной 0,6 мм\n`;
+      text += `• Окно: ${windowText}\n`;
+      text += `• Дверь входная: ${doorTextPlain}\n`;
+      text += `• Утепление: ${insulText}\n`;
+      text += `• Пароизоляция: Пароизоляция (пол, стены, потолок)\n\n`;
+    }
+
+    if (extrasList.length > 0) {
+      text += `Особенности комплектации (допы):\n` + extrasList.join('\n') + `\n\n`;
+    }
+
+    text += `В комплекте:\n• фундаментные блоки 20х20х40 см (${totalBlocksGift} шт.)\n• ступени для входа\n`;
+    if (state.deliveryRegion === 'ovrazhki' || state.deliveryRegion === 'kraskovo') {
+      text += `• электрика в подарок (без подключения): выключатель, розетка, патрон, провод для их соединения\n`;
+    }
+    text += `\n`;
+
+    text += `Итого: ${total.toLocaleString('ru-RU')} руб.\n\n`;
+    
+    if (state.taxMode === '13' || state.taxMode === '22') {
+      const taxLabel = state.taxMode === '13' ? 'Без НДС (+13%)' : 'С НДС (+22%)';
+      text += `Оплата по безналичному расчету (${taxLabel}).\n`;
+      text += `Оплата производится по выставленному счету.\n\n`;
+    } else {
+      text += `Предоплата ${deposit.toLocaleString('ru-RU')} руб.\n`;
+      text += `тел. +7 (985) 128-33-85\n`;
+      text += `Ольга К. Т-Банк\n\n`;
+      text += `Сообщение о назначении платежа указывать не нужно!\n`;
+      text += `${balance.toLocaleString('ru-RU')} руб. оплата водителю НАЛИЧНЫМИ\n\n`;
+    }
+
+    text += `Заказчик: ${cName}\n`;
+    text += `Телефон: ${cPhone}\n`;
+    text += `Адрес объекта: ${cAddr}\n`;
+  }
+
+  document.getElementById('modal_text').value = text;
+}
+
+function closeOrderModal() {
+  document.getElementById('order_modal').classList.remove('active');
+}
+
+function copyOrderText() {
+  const area = document.getElementById('modal_text');
+  area.select();
+  navigator.clipboard.writeText(area.value).then(() => {
+    alert('Текст скопирован в буфер обмена!');
+    closeOrderModal();
+  });
+}
+
+window.onload = function () {
+  init();
+  if (window.CalcBridge) {
+    window.CalcBridge.init({
+      calcId: 'bitovki',
+      applyTheme,
+      applySnow: applySnowState,
+      getTotal: () => window.__lastFinalTotal || 0,
+      hasData: () => {
+        const defaults = getDefaultState();
+        const hasFields = ['client_name', 'client_phone', 'client_order', 'client_addr', 'kp_note']
+          .some(id => (document.getElementById(id)?.value || '').trim() !== '');
+        const hasExtras = Object.keys(state.extrasChecked || {}).length > 0;
+        const hasCustom = Object.keys(state.customPrices || {}).length > 0;
+        const changedBase = state.selectedSize !== defaults.selectedSize
+          || state.outerChoice !== defaults.outerChoice
+          || state.innerChoice !== defaults.innerChoice
+          || state.insulation !== defaults.insulation
+          || state.baseQty !== defaults.baseQty
+          || state.selectedPlan !== defaults.selectedPlan
+          || state.deliveryKm > 0
+          || state.deliveryCount > 1
+          || Boolean(state.taxMode);
+        return hasFields || hasExtras || hasCustom || changedBase || (window.__lastFinalTotal || 0) > 0;
+      },
+      getState: () => {
+        const collapsedSections = Array.from(document.querySelectorAll('.section-wrap.collapsed')).map(el => el.id);
+        return {
+          state: {
+            ...state,
+            isRaspashonka: !!(document.getElementById('is_raspashonka') && document.getElementById('is_raspashonka').checked),
+            deliveryIncluded: !!(document.getElementById('delivery_included') && document.getElementById('delivery_included').checked)
+          },
+          fields: {
+            client_name: document.getElementById('client_name').value,
+            client_phone: document.getElementById('client_phone').value,
+            client_order: document.getElementById('client_order').value,
+            client_addr: document.getElementById('client_addr').value,
+            kp_note: document.getElementById('kp_note').value
+          },
+          hidePrices: document.body.classList.contains('hide-prices'),
+          collapsedSections
+        };
+      },
+      loadState: (snapshot) => {
+        if (!snapshot || !snapshot.state) return;
+        localStorage.setItem(STATE_STORAGE_KEY, JSON.stringify(snapshot));
+        loadState();
+        renderPlans();
+        renderDynamicOptions();
+        updateKP();
+      },
+      reset: () => resetCalculator(false)
+    });
+  }
+};
+</script>
+</body>
+</html>

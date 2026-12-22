@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>АтомДомСтрой — Единый хаб калькуляторов</title>
+  <link rel="stylesheet" href="./hub.css">
+</head>
+<body class="dark-theme">
+
+  <header class="hub-bar">
+    <div class="hub-brand">
+      <img src="./calcs/logo.jpg" alt="АтомДомСтрой" class="hub-logo" onerror="this.style.display='none'">
+      <div class="hub-brand-text">
+        <span class="hub-title">АтомДомСтрой</span>
+        <span class="hub-subtitle">Хаб калькуляторов</span>
+      </div>
+    </div>
+
+    <nav class="hub-tabs" role="tablist" aria-label="Выбор калькулятора">
+      <button type="button" class="hub-tab active" data-calc="bitovki" role="tab" aria-selected="true">
+        <span class="tab-label">Бытовки / БК</span>
+        <span class="tab-badge" id="badge_bitovki" hidden></span>
+      </button>
+      <button type="button" class="hub-tab" data-calc="econom" role="tab" aria-selected="false">
+        <span class="tab-label">Эконом Щёлково</span>
+        <span class="tab-badge" id="badge_econom" hidden></span>
+      </button>
+      <button type="button" class="hub-tab" data-calc="svai" role="tab" aria-selected="false">
+        <span class="tab-label">Сваи</span>
+        <span class="tab-badge" id="badge_svai" hidden></span>
+      </button>
+    </nav>
+
+    <div class="hub-actions">
+      <button type="button" class="hub-btn hub-btn-save" id="btn_save_draft" title="Сохранить снимок текущего расчёта">
+        Сохранить заявку
+      </button>
+      <button type="button" class="hub-btn hub-btn-drafts" id="btn_open_drafts" title="Открыть список сохранённых заявок">
+        Мои заявки
+        <span class="drafts-count" id="drafts_count">0</span>
+      </button>
+      <button type="button" class="hub-btn hub-btn-reset" id="btn_reset_active" title="Сбросить расчёт в активной вкладке">
+        Сбросить расчёт
+      </button>
+      <div class="hub-toggles">
+        <button type="button" class="hub-icon-btn" id="hub_snow_btn" title="Включить/выключить снег" aria-label="Снег"></button>
+        <button type="button" class="hub-icon-btn" id="hub_theme_btn" title="Переключить тему" aria-label="Переключить тему"></button>
+      </div>
+    </div>
+  </header>
+
+  <main class="hub-stage" id="hub_stage">
+    <iframe id="frame_bitovki" class="calc-frame active" src="./calcs/bitovki.html" title="Калькулятор бытовок"></iframe>
+    <iframe id="frame_econom" class="calc-frame" src="./calcs/econom.html" title="Эконом Щёлково"></iframe>
+    <iframe id="frame_svai" class="calc-frame" src="./calcs/svai.html" title="Калькулятор свай"></iframe>
+  </main>
+
+  <!-- Модалка: Сохранение заявки -->
+  <div class="hub-modal-overlay" id="modal_save">
+    <div class="hub-modal hub-modal-sm">
+      <div class="hub-modal-head">
+        <h3>Сохранить заявку (черновик)</h3>
+        <button type="button" class="hub-modal-close" data-close="modal_save" aria-label="Закрыть">&times;</button>
+      </div>
+      <div class="hub-modal-body">
+        <div class="save-meta" id="save_meta"></div>
+        <label class="hub-field-label" for="draft_title_input">Название / клиент / комментарий</label>
+        <input type="text" id="draft_title_input" class="hub-input" placeholder="Например: Иван Петров — бытовка 6х2.4" maxlength="120">
+      </div>
+      <div class="hub-modal-foot">
+        <button type="button" class="hub-btn hub-btn-ghost" data-close="modal_save">Отмена</button>
+        <button type="button" class="hub-btn hub-btn-save" id="btn_confirm_save">Сохранить</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Модалка: Мои заявки -->
+  <div class="hub-modal-overlay" id="modal_drafts">
+    <div class="hub-modal hub-modal-lg">
+      <div class="hub-modal-head">
+        <h3>Мои заявки <span class="head-sub" id="drafts_head_count">0</span></h3>
+        <button type="button" class="hub-modal-close" data-close="modal_drafts" aria-label="Закрыть">&times;</button>
+      </div>
+      <div class="drafts-toolbar">
+        <label class="select-all-wrap">
+          <input type="checkbox" id="chk_select_all">
+          <span id="select_all_label">Выбрать все</span>
+        </label>
+        <input type="search" id="drafts_search" class="hub-input hub-search" placeholder="Поиск по названию или калькулятору...">
+        <button type="button" class="hub-btn hub-btn-danger" id="btn_delete_selected" hidden>
+          Удалить выбранные (<span id="selected_count">0</span>)
+        </button>
+      </div>
+      <div class="hub-modal-body drafts-list" id="drafts_list"></div>
+      <div class="hub-modal-foot">
+        <button type="button" class="hub-btn hub-btn-ghost" data-close="modal_drafts">Закрыть</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Модалка: Подтверждение массового удаления -->
+  <div class="hub-modal-overlay" id="modal_confirm_delete">
+    <div class="hub-modal hub-modal-md">
+      <div class="hub-modal-head">
+        <h3>Подтверждение удаления</h3>
+        <button type="button" class="hub-modal-close" data-close="modal_confirm_delete" aria-label="Закрыть">&times;</button>
+      </div>
+      <div class="hub-modal-body">
+        <p class="confirm-lead">Будут безвозвратно удалены следующие заявки (<span id="del_total_count">0</span>):</p>
+        <div class="delete-preview-list" id="delete_preview_list"></div>
+      </div>
+      <div class="hub-modal-foot">
+        <button type="button" class="hub-btn hub-btn-ghost" data-close="modal_confirm_delete">Отмена</button>
+        <button type="button" class="hub-btn hub-btn-danger" id="btn_confirm_delete">Подтвердить удаление</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Модалка: Защита от потери текущего расчёта при загрузке заявки -->
+  <div class="hub-modal-overlay" id="modal_unsaved">
+    <div class="hub-modal hub-modal-sm">
+      <div class="hub-modal-head">
+        <h3>В калькуляторе есть данные</h3>
+        <button type="button" class="hub-modal-close" data-close="modal_unsaved" aria-label="Закрыть">&times;</button>
+      </div>
+      <div class="hub-modal-body">
+        <p class="confirm-lead" id="unsaved_text"></p>
+      </div>
+      <div class="hub-modal-foot unsaved-foot">
+        <button type="button" class="hub-btn hub-btn-save" id="btn_unsaved_save_open">Сохранить текущий и открыть</button>
+        <button type="button" class="hub-btn hub-btn-reset" id="btn_unsaved_overwrite">Открыть без сохранения</button>
+        <button type="button" class="hub-btn hub-btn-ghost" data-close="modal_unsaved">Отмена</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Тост-уведомления -->
+  <div class="hub-toast" id="hub_toast" aria-live="polite"></div>
+
+  <script src="./hub.js"></script>
+</body>
+</html>
